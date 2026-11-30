@@ -40,16 +40,39 @@ const toUser = (p: ProfileRow): SessionUser => ({
   role: p.role,
 })
 
+/*
+ * Profiles change rarely, so they are kept for a short time per server instance. This saves a
+ * database round trip on every page. The database still checks the owner on every query (RLS /
+ * app_sql), so a deactivated account loses data access immediately; only the cached name/role
+ * shown in the UI can be up to PROFILE_TTL_MS old.
+ */
+const PROFILE_TTL_MS = 60_000
+const profileCache = new Map<string, { p: ProfileRow | null; at: number }>()
+
+/** Call after changing a profile (name, role, active) so the next request reloads it. */
+export function forgetProfile(id: string) {
+  profileCache.delete(id)
+}
+
 /** Current signed-in user, verified on the server. Cached per request. */
 export const getUser = cache(async (): Promise<SessionUser | null> => {
   if (env.authProvider === 'supabase') {
     const supabase = await createSupabaseServerClient()
-    const { data, error } = await supabase.auth.getUser()
-    if (error || !data.user) return null
-    // Without a direct database connection the profile comes from app_me() (RLS-safe).
-    const p = env.databaseUrl
-      ? await profileById(data.user.id)
-      : (((await supabase.rpc('app_me')).data as ProfileRow[] | null)?.[0] ?? null)
+    // getClaims verifies the session JWT locally (signing keys are cached), unlike getUser,
+    // which calls Supabase Auth on every request.
+    const { data, error } = await supabase.auth.getClaims()
+    const uid = data?.claims?.sub
+    if (error || !uid) return null
+    const hit = profileCache.get(uid)
+    let p: ProfileRow | null
+    if (hit && Date.now() - hit.at < PROFILE_TTL_MS) p = hit.p
+    else {
+      // Without a direct database connection the profile comes from app_me() (RLS-safe).
+      p = env.databaseUrl
+        ? await profileById(uid)
+        : (((await supabase.rpc('app_me')).data as ProfileRow[] | null)?.[0] ?? null)
+      profileCache.set(uid, { p, at: Date.now() })
+    }
     return p && p.is_active ? toUser(p) : null
   }
   const token = (await cookies()).get(SESSION_COOKIE)?.value
