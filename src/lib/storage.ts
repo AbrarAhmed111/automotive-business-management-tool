@@ -13,13 +13,18 @@ function localPath(storagePath: string) {
   return full
 }
 
-function admin() {
-  return createClient(env.supabaseUrl, env.supabaseServiceKey, { auth: { persistSession: false } })
+/** Secret key if configured; otherwise the signed-in owner's session (storage policies apply). */
+async function admin() {
+  if (env.supabaseServiceKey) {
+    return createClient(env.supabaseUrl, env.supabaseServiceKey, { auth: { persistSession: false } })
+  }
+  const { createSupabaseServerClient } = await import('@/lib/auth/supabase')
+  return createSupabaseServerClient()
 }
 
 export async function putFile(storagePath: string, data: Buffer, contentType: string) {
   if (supabaseStorageEnabled()) {
-    const { error } = await admin().storage.from(BUCKET).upload(storagePath, data, { contentType, upsert: false })
+    const { error } = await (await admin()).storage.from(BUCKET).upload(storagePath, data, { contentType, upsert: false })
     if (error) throw new Error(`Upload failed: ${error.message}`)
     return
   }
@@ -31,7 +36,7 @@ export async function putFile(storagePath: string, data: Buffer, contentType: st
 /** Returns either the bytes (local) or a short-lived signed URL (Supabase). */
 export async function getFile(storagePath: string): Promise<{ data: Buffer } | { url: string }> {
   if (supabaseStorageEnabled()) {
-    const { data, error } = await admin().storage.from(BUCKET).createSignedUrl(storagePath, 60)
+    const { data, error } = await (await admin()).storage.from(BUCKET).createSignedUrl(storagePath, 60)
     if (error || !data) throw new Error('File not available')
     return { url: data.signedUrl }
   }
@@ -40,7 +45,7 @@ export async function getFile(storagePath: string): Promise<{ data: Buffer } | {
 
 export async function removeFile(storagePath: string) {
   if (supabaseStorageEnabled()) {
-    await admin().storage.from(BUCKET).remove([storagePath])
+    await (await admin()).storage.from(BUCKET).remove([storagePath])
     return
   }
   await fs.rm(/*turbopackIgnore: true*/ localPath(storagePath), { force: true })
