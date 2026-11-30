@@ -134,23 +134,29 @@ tests/               calculation and validation tests
 
 ## Going to production (Supabase + Vercel)
 
-1. Create a Supabase project. Disable public sign-ups (Auth → Providers → Email → turn off "Allow new users to sign up").
-2. Create the owner user in Supabase Auth (Authentication → Users → Add user).
-3. Set environment variables (see `.env.example`):
+The app needs only the Supabase project URL and publishable key. The server reaches the database
+through the Supabase API using the signed-in owner's session, so Row Level Security applies to every
+query and no database password or secret key is stored in the app.
+
+1. **Create the database (once):** open Supabase → **SQL Editor** → New query, paste the whole of
+   [`supabase/setup.sql`](supabase/setup.sql) and click **Run**.
+2. **Create the owner login:** Authentication → Users → **Add user** → *Create new user*, tick
+   **Auto Confirm User**. The first user who signs in becomes the owner.
+3. **Close sign-ups:** Authentication → Sign In / Providers → Email → turn off **Allow new users to sign up**.
+4. **Environment variables** (locally in `.env.local`, and in Vercel → Settings → Environment Variables):
    ```env
    AUTH_PROVIDER=supabase
-   DATABASE_URL=postgresql://...pooler.supabase.com:6543/postgres
-   NEXT_PUBLIC_SUPABASE_URL=...
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-   SUPABASE_SERVICE_ROLE_KEY=...      # server only — private document storage
+   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
    NEXT_PUBLIC_SITE_URL=https://your-domain
    ```
-4. Apply the schema: `npm run db:migrate` (includes RLS and the private `documents` storage bucket).
-5. Add `https://your-domain/auth/callback` to the Supabase Auth redirect URLs (password reset).
-6. Deploy to Vercel with the same variables. The first Supabase user who signs in becomes the owner.
-7. Import the Excel workbook from **Import Excel**.
+5. Add `https://your-domain/auth/callback` to Authentication → URL Configuration → Redirect URLs (password reset).
+6. Deploy, sign in, and import the Excel workbook from **Import Excel**.
 
-To move local data to production, download **Settings → Backup → workbook** locally and import it there.
+Optional: with `DATABASE_URL` (Postgres connection string) set, the server connects directly instead,
+and `npm run db:migrate` / `npm run move-to-supabase` become available.
+
+After changing anything in `supabase/migrations`, regenerate `supabase/setup.sql` and run the new part in the SQL Editor.
 
 ## Security
 
