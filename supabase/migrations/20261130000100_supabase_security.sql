@@ -22,7 +22,6 @@ begin
     'expenses', 'investments', 'sales', 'payments', 'documents', 'audit_logs', 'code_counters']
   loop
     execute format('alter table public.%I enable row level security', t);
-    execute format('alter table public.%I force row level security', t);
     execute format('revoke all on public.%I from anon', t);
     if t = 'audit_logs' then
       execute format('create policy %I on public.%I for select to authenticated using (public.app_is_active_user())', t || '_read', t);
