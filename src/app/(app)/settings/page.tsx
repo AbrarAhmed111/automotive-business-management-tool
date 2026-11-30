@@ -13,6 +13,7 @@ import {
   LookupEditor,
   StatusesEditor,
 } from '@/components/settings/settings-forms'
+import { SettingsNav } from '@/components/settings/settings-nav'
 
 export const metadata = { title: 'Settings' }
 
@@ -32,17 +33,7 @@ export default async function SettingsPage() {
     <div className="page-in">
       <PageHeader title="Settings" description="Business details, usual exchange rates and the choices shown in drop-down lists." />
       <div className="grid gap-8 lg:grid-cols-[180px_1fr]">
-        <nav className="no-print hidden lg:block" aria-label="Settings sections">
-          <ul className="sticky top-20 space-y-0.5 text-sm">
-            {NAV.map(([id, label]) => (
-              <li key={id}>
-                <a href={`#${id}`} className="block rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <SettingsNav items={NAV} />
         <div className="min-w-0 space-y-6">
           <section id="business" className="scroll-mt-20">
             <Panel title="Business & default rates">
