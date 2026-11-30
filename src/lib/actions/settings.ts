@@ -43,7 +43,7 @@ export async function saveCategory(id: string | null, input: unknown) {
           )
           if (!c) throw new UserError('Category not found')
           if (c.used > 0 && c.type !== d.type)
-            throw new UserError('This category is already used, so its type (vehicle/general) cannot change.')
+            throw new UserError('This type is already used, so you cannot switch it between car cost and office cost.')
           await q.query(`update expense_categories set name = $2, type = $3 where id = $1`, [id, d.name, d.type])
           return { id }
         }
@@ -134,7 +134,7 @@ export async function deleteStatus(name: string) {
       )
       if (!s) throw new UserError('Status not found')
       if (s.is_system) throw new UserError('Built-in statuses cannot be removed.')
-      if (s.used > 0) throw new UserError('Vehicles use this status. Move them to another status first.')
+      if (s.used > 0) throw new UserError('Some cars have this status. Move them to another status first.')
       await q.query(`delete from vehicle_statuses where name = $1`, [name])
       return { id: name }
     }),

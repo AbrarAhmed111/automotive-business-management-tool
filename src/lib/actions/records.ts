@@ -31,9 +31,9 @@ async function assertStatusAllowed(q: Queryable, vehicleId: string | null, statu
     : undefined
   const expected = sale ? (sale.status === 'completed' ? STATUS.sold : STATUS.reserved) : null
   if (expected && status !== expected)
-    throw new UserError(`This vehicle has an active ${sale!.status} sale, so its status stays "${expected}". Cancel the sale to change it.`)
+    throw new UserError(`This car has a ${sale!.status} sale, so its status stays "${expected}". Cancel the sale to change it.`)
   if (!expected && (status === STATUS.sold || status === STATUS.reserved))
-    throw new UserError('Record a sale to mark a vehicle Reserved or Sold.')
+    throw new UserError('Record a sale to mark a car Reserved or Sold.')
 }
 
 // ---------------------------------------------------------------------------
@@ -50,7 +50,7 @@ export async function saveVehicle(id: string | null, input: unknown): Promise<Ac
         await assertStatusAllowed(q, idOrNull(id), d.status)
         return saveRow(q, 'vehicles', idOrNull(id), d)
       }),
-    { message: id ? 'Vehicle updated' : 'Vehicle added' },
+    { message: id ? 'Car updated' : 'Car added' },
   )
 }
 
@@ -76,15 +76,15 @@ export async function archiveVehicle(id: string) {
         `select 1 from sales where vehicle_id = $1 and status in ('reserved','completed') and archived_at is null`,
         [id],
       )
-      if (sale[0]) throw new UserError('Cancel or archive the active sale of this vehicle first.')
+      if (sale[0]) throw new UserError('Cancel or archive the sale of this car first.')
       await q.query(`update vehicle_purchases set archived_at = now() where vehicle_id = $1 and archived_at is null`, [id])
       await q.query(`update expenses set archived_at = now() where vehicle_id = $1 and archived_at is null`, [id])
       await q.query(`update sales set archived_at = now() where vehicle_id = $1 and archived_at is null`, [id])
       const rows = await q.query(`update vehicles set archived_at = now() where id = $1 and archived_at is null returning id`, [id])
-      if (!rows[0]) throw new UserError('Vehicle not found')
+      if (!rows[0]) throw new UserError('Car not found')
       return { id }
     }),
-  'Vehicle archived')
+  'Car archived')
 }
 
 // ---------------------------------------------------------------------------
@@ -145,7 +145,7 @@ export async function setFreightShares(containerId: string, shares: { id: string
       }
       return { id: containerId }
     }),
-  'Freight shares saved')
+  'Shipping shares saved')
 }
 
 export async function archiveContainer(id: string) {
@@ -176,9 +176,9 @@ export async function saveExpense(id: string | null, input: unknown): Promise<Ac
       tx(user.id, async q => {
         const [cat] = await q.query<{ type: string }>(`select type from expense_categories where id = $1`, [d.category_id])
         if (!cat) throw new UserError('Unknown category')
-        if (cat.type === 'vehicle' && !d.vehicle_id) throw new UserError('This category is a vehicle cost — select the vehicle.')
+        if (cat.type === 'vehicle' && !d.vehicle_id) throw new UserError('This is a car cost — pick the car.')
         if (cat.type === 'general' && d.vehicle_id)
-          throw new UserError('General business expenses are not linked to a vehicle. Choose a vehicle category instead.')
+          throw new UserError('Office and running costs are not linked to a car. Pick a car cost type instead.')
         return saveRow(q, 'expenses', idOrNull(id), d)
       }),
     { message: id ? 'Expense updated' : 'Expense recorded' },
@@ -187,7 +187,7 @@ export async function saveExpense(id: string | null, input: unknown): Promise<Ac
 
 export async function saveInvestment(id: string | null, input: unknown): Promise<ActionResult<Saved>> {
   return mutate(investmentSchema, input, async (d, user) => tx(user.id, q => saveRow(q, 'investments', idOrNull(id), d)), {
-    message: id ? 'Investment updated' : 'Investment recorded',
+    message: id ? 'Money sent updated' : 'Money sent recorded',
   })
 }
 
@@ -239,7 +239,7 @@ export async function saveSale(id: string | null, input: unknown): Promise<Actio
           `select status from vehicles where id = $1 and archived_at is null`,
           [d.vehicle_id],
         )
-        if (!vehicle) throw new UserError('Vehicle not found')
+        if (!vehicle) throw new UserError('Car not found')
 
         const existingId = idOrNull(id)
         if (existingId) {
@@ -248,7 +248,7 @@ export async function saveSale(id: string | null, input: unknown): Promise<Actio
             [existingId],
           )
           if (!old) throw new UserError('Sale not found')
-          if (old.vehicle_id !== d.vehicle_id) throw new UserError('The vehicle of an existing sale cannot be changed. Cancel it and create a new sale.')
+          if (old.vehicle_id !== d.vehicle_id) throw new UserError('You cannot change the car on a saved sale. Cancel it and record a new sale.')
           const saved = await saveRow(q, 'sales', existingId, { ...d, buyer_id: buyerId })
           if (old.status !== d.status) await syncVehicleForSale(q, d.vehicle_id, d.status, old.previous_vehicle_status)
           return saved
@@ -337,7 +337,7 @@ export async function savePayment(id: string | null, input: unknown): Promise<Ac
 // ---------------------------------------------------------------------------
 export async function saveBuyer(id: string | null, input: unknown): Promise<ActionResult<Saved>> {
   return mutate(buyerSchema, input, async (d, user) => tx(user.id, q => saveRow(q, 'buyers', idOrNull(id), d)), {
-    message: id ? 'Buyer updated' : 'Buyer added',
+    message: id ? 'Customer updated' : 'Customer added',
   })
 }
 

@@ -11,11 +11,11 @@ export const CURRENCY_INFO: Record<string, { symbol: string; decimals: number; n
 }
 
 export const PAYMENT_TYPES = [
-  { value: 'vehicle_purchase', label: 'Vehicle purchase', related: 'purchase', direction: 'out' },
-  { value: 'container_freight', label: 'Container freight', related: 'container', direction: 'out' },
-  { value: 'vehicle_expense', label: 'Vehicle expense', related: 'expense', direction: 'out' },
-  { value: 'general_expense', label: 'General business expense', related: 'expense', direction: 'out' },
-  { value: 'customer_sale', label: 'Customer sale', related: 'sale', direction: 'in' },
+  { value: 'vehicle_purchase', label: 'Car purchase', related: 'purchase', direction: 'out' },
+  { value: 'container_freight', label: 'Container shipping', related: 'container', direction: 'out' },
+  { value: 'vehicle_expense', label: 'Car cost', related: 'expense', direction: 'out' },
+  { value: 'general_expense', label: 'Office / running cost', related: 'expense', direction: 'out' },
+  { value: 'customer_sale', label: 'Customer payment for a car', related: 'sale', direction: 'in' },
   { value: 'other', label: 'Other', related: null, direction: null },
 ] as const
 export type PaymentType = (typeof PAYMENT_TYPES)[number]['value']

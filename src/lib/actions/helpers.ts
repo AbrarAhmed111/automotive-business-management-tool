@@ -10,15 +10,15 @@ export type ActionResult<T = { id: string }> =
 
 const FRIENDLY_CONSTRAINTS: Record<string, string> = {
   sales_one_active_per_vehicle:
-    'This vehicle already has an active (reserved or completed) sale. Cancel it first.',
-  vehicles_code_key: 'That vehicle ID is already used.',
+    'This car already has a reserved or completed sale. Cancel that sale first.',
+  vehicles_code_key: 'That car ID is already used.',
   containers_code_key: 'That container ID is already used.',
   payments_code_key: 'That payment reference is already used.',
   vehicle_purchases_code_key: 'That purchase ID is already used.',
   expenses_code_key: 'That expense ID is already used.',
   sales_code_key: 'That sale ID is already used.',
   investments_code_key: 'That reference is already used.',
-  buyers_code_key: 'That buyer code is already used.',
+  buyers_code_key: 'That customer code is already used.',
   suppliers_code_key: 'That supplier code is already used.',
   expense_categories_name_key: 'A category with that name already exists.',
   vehicle_statuses_pkey: 'A status with that name already exists.',

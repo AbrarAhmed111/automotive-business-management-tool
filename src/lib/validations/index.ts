@@ -180,7 +180,7 @@ export const investmentSchema = z
   })
   .superRefine((v, ctx) => {
     if (!v.rate_jpy_per_pkr)
-      ctx.addIssue({ code: 'custom', path: ['rate_jpy_per_pkr'], message: 'Enter the actual JPY per 1 PKR rate' })
+      ctx.addIssue({ code: 'custom', path: ['rate_jpy_per_pkr'], message: 'Enter how many Yen you got for 1 Rupee' })
     if (Number(v.bank_charges_pkr) > Number(v.amount_pkr))
       ctx.addIssue({ code: 'custom', path: ['bank_charges_pkr'], message: 'Charges cannot exceed the amount sent' })
   })
@@ -204,7 +204,7 @@ export const saleSchema = z
   .superRefine((v, ctx) => {
     requireRate(v, ctx)
     if (!v.buyer_id && !v.new_buyer_name)
-      ctx.addIssue({ code: 'custom', path: ['buyer_id'], message: 'Select a buyer or enter a new buyer name' })
+      ctx.addIssue({ code: 'custom', path: ['buyer_id'], message: 'Pick a customer or type a new customer name' })
   })
 
 const paymentTypeValues = PAYMENT_TYPES.map(t => t.value) as [string, ...string[]]
