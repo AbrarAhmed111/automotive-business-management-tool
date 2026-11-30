@@ -50,21 +50,15 @@ export async function login(_: unknown, input: unknown): Promise<ActionResult<{ 
         return { ok: false, error: 'Email or password is incorrect.' }
       }
       // First Supabase user becomes the owner; later users must be added by the owner.
-      const existing = await one<{ is_active: boolean }>(`select is_active from profiles where id = $1`, [data.user.id])
-      if (!existing) {
-        const anyone = await ownerExists()
-        if (anyone) {
-          await supabase.auth.signOut()
-          return { ok: false, error: 'This account does not have access to the dashboard.' }
-        }
-        await tx(null, q =>
-          q.query(`insert into profiles (id, email, role) values ($1, $2, 'owner')`, [data.user.id, email]),
-        )
-      } else if (!existing.is_active) {
+      const { data: claim, error: claimError } = await supabase.rpc('app_claim_login')
+      if (claimError) throw new Error(claimError.message)
+      if (claim !== 'ok') {
         await supabase.auth.signOut()
-        return { ok: false, error: 'This account has been deactivated.' }
+        return {
+          ok: false,
+          error: claim === 'inactive' ? 'This account has been deactivated.' : 'This account does not have access to the dashboard.',
+        }
       }
-      await tx(null, q => q.query(`update profiles set last_login_at = now() where id = $1`, [data.user.id]))
       return { ok: true, data: { redirect: '/' } }
     }
 

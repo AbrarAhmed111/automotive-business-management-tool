@@ -46,7 +46,10 @@ export const getUser = cache(async (): Promise<SessionUser | null> => {
     const supabase = await createSupabaseServerClient()
     const { data, error } = await supabase.auth.getUser()
     if (error || !data.user) return null
-    const p = await profileById(data.user.id)
+    // Without a direct database connection the profile comes from app_me() (RLS-safe).
+    const p = env.databaseUrl
+      ? await profileById(data.user.id)
+      : (((await supabase.rpc('app_me')).data as ProfileRow[] | null)?.[0] ?? null)
     return p && p.is_active ? toUser(p) : null
   }
   const token = (await cookies()).get(SESSION_COOKIE)?.value
