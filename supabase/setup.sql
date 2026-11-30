@@ -1237,7 +1237,60 @@ create policy documents_owner_delete on storage.objects for delete to authentica
   using (bucket_id = 'documents' and public.app_is_owner());
 
 
+-- ===== 20261201000102_supabase_grants.sql =====
+-- @supabase-only
+-- Table rights for the signed-in role, plus faster RLS checks.
+--
+-- Newer Supabase projects no longer grant the API roles access to new tables automatically,
+-- so the owner's session (role `authenticated`) could not read or write anything. Row Level
+-- Security still decides which rows that role may touch (only an active owner: see policies).
+
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+do $$ begin
+  if to_regclass('public.app_migrations') is not null then
+    revoke all on table public.app_migrations from authenticated;
+  end if;
+end $$;
+-- Writes to these go only through security-definer triggers, never directly.
+revoke insert, update, delete on table public.audit_logs from authenticated;
+revoke insert, update, delete on table public.code_counters from authenticated;
+-- Tables added by later migrations get the same rights.
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant usage, select on sequences to authenticated;
+
+-- `(select fn())` is evaluated once per query instead of once per row.
+do $$
+declare t text;
+begin
+  foreach t in array array[
+    'profiles', 'business_settings', 'currencies', 'lookups', 'vehicle_statuses', 'expense_categories',
+    'suppliers', 'buyers', 'containers', 'vehicles', 'vehicle_status_history', 'vehicle_purchases',
+    'expenses', 'investments', 'sales', 'payments', 'documents']
+  loop
+    execute format('drop policy if exists %I on public.%I', t || '_owner', t);
+    execute format('create policy %I on public.%I for all to authenticated using ((select public.app_is_active_user())) with check ((select public.app_is_active_user()))', t || '_owner', t);
+  end loop;
+  drop policy if exists audit_logs_read on public.audit_logs;
+  create policy audit_logs_read on public.audit_logs for select to authenticated using ((select public.app_is_active_user()));
+end $$;
+
+
+-- ===== 20261201000103_supabase_audit_insert.sql =====
+-- @supabase-only
+-- The app writes a few audit entries itself (Excel import summary, settings changes, file
+-- removals). Allow the active owner to add entries in their own name only. The log stays
+-- append-only: no update or delete rights exist for this table.
+
+grant insert on table public.audit_logs to authenticated;
+
+drop policy if exists audit_logs_insert on public.audit_logs;
+create policy audit_logs_insert on public.audit_logs for insert to authenticated
+  with check ((select public.app_is_active_user()) and actor_id = (select auth.uid()));
+
+
 create table if not exists app_migrations (name text primary key, applied_at timestamptz not null default now());
 alter table app_migrations enable row level security;
 revoke all on app_migrations from anon, authenticated;
-insert into app_migrations(name) values ('20261130000001_schema.sql'),('20261130000002_seed_lists.sql'),('20261130000003_views.sql'),('20261130000100_supabase_security.sql'),('20261201000101_supabase_api_gateway.sql') on conflict do nothing;
+insert into app_migrations(name) values ('20261130000001_schema.sql'),('20261130000002_seed_lists.sql'),('20261130000003_views.sql'),('20261130000100_supabase_security.sql'),('20261201000101_supabase_api_gateway.sql'),('20261201000102_supabase_grants.sql'),('20261201000103_supabase_audit_insert.sql') on conflict do nothing;
