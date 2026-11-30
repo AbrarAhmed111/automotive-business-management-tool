@@ -415,7 +415,7 @@ export function DataTable<T extends Record<string, any>>({
                     {isFiltered ? (
                       <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
                         <Search className="size-6 text-muted-foreground/60" />
-                        <p className="text-sm font-medium">No matching records</p>
+                        <p className="text-sm font-medium">Nothing found</p>
                         <p className="text-xs text-muted-foreground">Try a different search or clear the filters.</p>
                       </div>
                     ) : (

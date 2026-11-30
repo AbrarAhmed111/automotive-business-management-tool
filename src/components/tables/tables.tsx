@@ -93,11 +93,11 @@ export function VehiclesTable({ rows }: { rows: R[] }) {
         ),
       meta: { className: 'w-12 pr-0' },
     },
-    { accessorKey: 'code', header: 'ID', cell: codeCell(r => `/vehicles/${r.id}`), meta: { label: 'Vehicle ID' } },
+    { accessorKey: 'code', header: 'ID', cell: codeCell(r => `/vehicles/${r.id}`), meta: { label: 'Car ID' } },
     {
       id: 'vehicle',
       accessorFn: r => `${r.make} ${r.model}`,
-      header: 'Vehicle',
+      header: 'Car',
       cell: ({ row: { original: r } }) => (
         <div className="min-w-0 leading-tight">
           <div className="font-medium">
@@ -106,7 +106,7 @@ export function VehiclesTable({ rows }: { rows: R[] }) {
           <div className="num truncate text-xs text-muted-foreground">{r.chassis_number ?? '—'}</div>
         </div>
       ),
-      meta: { label: 'Vehicle', value: r => `${r.make} ${r.model} ${r.year ?? ''} ${r.chassis_number ?? ''} ${r.registration_number ?? ''} ${r.color ?? ''}` },
+      meta: { label: 'Car', value: r => `${r.make} ${r.model} ${r.year ?? ''} ${r.chassis_number ?? ''} ${r.registration_number ?? ''} ${r.color ?? ''}` },
     },
     {
       accessorKey: 'status',
@@ -145,10 +145,10 @@ export function VehiclesTable({ rows }: { rows: R[] }) {
     },
     {
       accessorKey: 'freight_tzs',
-      header: 'Freight',
+      header: 'Shipping',
       cell: ({ getValue }) => <Money value={getValue() as string} />,
       sortingFn: sortNum('freight_tzs'),
-      meta: { align: 'right', label: 'Freight (TZS)', value: r => r.freight_tzs, total: total('freight_tzs') },
+      meta: { align: 'right', label: 'Shipping (TZS)', value: r => r.freight_tzs, total: total('freight_tzs') },
     },
     {
       accessorKey: 'expenses_tzs',
@@ -159,14 +159,14 @@ export function VehiclesTable({ rows }: { rows: R[] }) {
     },
     {
       accessorKey: 'landed_cost_tzs',
-      header: 'Landed cost',
+      header: 'Total cost',
       cell: ({ getValue }) => <Money value={getValue() as string} className="font-medium" />,
       sortingFn: sortNum('landed_cost_tzs'),
-      meta: { align: 'right', label: 'Landed cost (TZS)', value: r => r.landed_cost_tzs, total: total('landed_cost_tzs') },
+      meta: { align: 'right', label: 'Total cost (TZS)', value: r => r.landed_cost_tzs, total: total('landed_cost_tzs') },
     },
     {
       accessorKey: 'sale_value_tzs',
-      header: 'Sale value',
+      header: 'Sale amount',
       cell: ({ row: { original: r } }) =>
         Number(r.sale_value_tzs) > 0 ? (
           <Money value={r.sale_value_tzs} />
@@ -180,7 +180,7 @@ export function VehiclesTable({ rows }: { rows: R[] }) {
     },
     {
       accessorKey: 'profit_tzs',
-      header: 'Profit / loss',
+      header: 'Profit',
       cell: ({ row: { original: r } }) =>
         r.profit_tzs !== null ? (
           <div className="leading-tight">
@@ -195,7 +195,7 @@ export function VehiclesTable({ rows }: { rows: R[] }) {
           <span className="text-muted-foreground">—</span>
         ),
       sortingFn: sortNum('profit_tzs'),
-      meta: { align: 'right', label: 'Profit / loss (TZS)', value: r => r.profit_tzs ?? '', total: total('profit_tzs', 'TZS', 'auto') },
+      meta: { align: 'right', label: 'Profit (TZS)', value: r => r.profit_tzs ?? '', total: total('profit_tzs', 'TZS', 'auto') },
     },
     {
       accessorKey: 'days_held',
@@ -234,7 +234,7 @@ export function VehiclesTable({ rows }: { rows: R[] }) {
                       a full record.
                     </>
                   ),
-                  confirmLabel: 'Archive vehicle',
+                  confirmLabel: 'Archive car',
                   destructive: true,
                   onConfirm: () => archiveVehicle(r.id),
                 }),
@@ -262,9 +262,9 @@ export function VehiclesTable({ rows }: { rows: R[] }) {
         empty={
           <EmptyState
             icon={CarFront}
-            title="No vehicles yet"
-            description="Add your first vehicle, or import the Excel workbook to bring everything in at once."
-            action={<OpenFormButton kind="vehicle" label="Add vehicle" />}
+            title="No cars yet"
+            description="Add your first car, or upload your Excel tracker to bring everything in at once."
+            action={<OpenFormButton kind="vehicle" label="Add car" />}
           />
         }
       />
@@ -291,25 +291,25 @@ export function ContainersTable({ rows }: { rows: R[] }) {
     { accessorKey: 'bl_number', header: 'BL no.', cell: ({ getValue }) => <span className="num">{(getValue() as string) ?? '—'}</span>, meta: { label: 'BL number' } },
     {
       accessorKey: 'vehicle_count',
-      header: 'Vehicles',
+      header: 'Cars',
       cell: ({ row: { original: r } }) => (
         <span className="num" title={(r.vehicle_codes ?? []).join(', ')}>
           {r.vehicle_count}
         </span>
       ),
-      meta: { align: 'right', label: 'Vehicles' },
+      meta: { align: 'right', label: 'Cars' },
     },
     {
       id: 'freight',
       accessorFn: r => Number(r.freight_tzs ?? 0),
-      header: 'Freight',
+      header: 'Shipping',
       cell: ({ row: { original: r } }) =>
         r.freight_amount ? <MoneyPair amount={r.freight_amount} currency={r.freight_currency ?? 'TZS'} tzs={r.freight_tzs} rate={r.rate} /> : <span className="text-muted-foreground">—</span>,
-      meta: { align: 'right', label: 'Freight (TZS)', value: r => r.freight_tzs, total: total('freight_tzs') },
+      meta: { align: 'right', label: 'Shipping (TZS)', value: r => r.freight_tzs, total: total('freight_tzs') },
     },
     {
       accessorKey: 'unallocated_tzs',
-      header: 'Unallocated',
+      header: 'Not shared yet',
       cell: ({ row: { original: r } }) =>
         Math.abs(Number(r.unallocated_tzs ?? 0)) >= 1 && r.vehicle_count > 0 ? (
           <Money value={r.unallocated_tzs} tone="neg" />
@@ -317,7 +317,7 @@ export function ContainersTable({ rows }: { rows: R[] }) {
           <span className="text-muted-foreground">0</span>
         ),
       sortingFn: sortNum('unallocated_tzs'),
-      meta: { align: 'right', label: 'Unallocated (TZS)', value: r => r.unallocated_tzs },
+      meta: { align: 'right', label: 'Not shared yet (TZS)', value: r => r.unallocated_tzs },
     },
     {
       accessorKey: 'payment_status',
@@ -327,7 +327,7 @@ export function ContainersTable({ rows }: { rows: R[] }) {
     },
     {
       accessorKey: 'balance_tzs',
-      header: 'Balance due',
+      header: 'Still to pay',
       cell: ({ getValue }) => <Money value={getValue() as string} />,
       sortingFn: sortNum('balance_tzs'),
       meta: { align: 'right', label: 'Balance due (TZS)', value: r => r.balance_tzs, total: total('balance_tzs') },
@@ -341,7 +341,7 @@ export function ContainersTable({ rows }: { rows: R[] }) {
             { label: 'Open', icon: ExternalLink, href: `/containers/${r.id}` },
             { label: 'Edit', icon: Pencil, onSelect: () => open('container', { record: r }) },
             {
-              label: 'Pay freight',
+              label: 'Pay shipping',
               icon: Wallet,
               onSelect: () => open('payment', { defaults: { payment_type: 'container_freight', direction: 'out', related_id: r.id, currency: r.freight_currency ?? 'TZS' } }),
             },
@@ -353,7 +353,7 @@ export function ContainersTable({ rows }: { rows: R[] }) {
               onSelect: () =>
                 confirm({
                   title: `Archive ${r.code}?`,
-                  description: 'Vehicles in this container are unlinked and its freight is removed from their landed cost.',
+                  description: 'The cars are taken out of this container and its shipping cost is removed from their total cost.',
                   confirmLabel: 'Archive container',
                   destructive: true,
                   onConfirm: () => archiveContainer(r.id),
@@ -378,7 +378,7 @@ export function ContainersTable({ rows }: { rows: R[] }) {
           <EmptyState
             icon={ContainerIcon}
             title="No containers yet"
-            description="Record each container's total freight once. It is split across its vehicles automatically."
+            description="Enter each container's shipping cost once. It is shared between its cars automatically."
             action={<OpenFormButton kind="container" label="Add container" />}
           />
         }
@@ -400,13 +400,13 @@ export function PurchasesTable({ rows }: { rows: R[] }) {
     {
       id: 'vehicle',
       accessorFn: r => r.vehicle_code,
-      header: 'Vehicle',
+      header: 'Car',
       cell: ({ row: { original: r } }) => (
         <Link href={`/vehicles/${r.vehicle_id}`} className="leading-tight hover:underline">
           <span className="num font-medium">{r.vehicle_code}</span> <span className="text-muted-foreground">{r.vehicle_name} {r.vehicle_year}</span>
         </Link>
       ),
-      meta: { label: 'Vehicle', value: r => `${r.vehicle_code} ${r.vehicle_name} ${r.vehicle_year ?? ''} ${r.chassis_number ?? ''}` },
+      meta: { label: 'Car', value: r => `${r.vehicle_code} ${r.vehicle_name} ${r.vehicle_year ?? ''} ${r.chassis_number ?? ''}` },
     },
     {
       id: 'seller',
@@ -424,10 +424,10 @@ export function PurchasesTable({ rows }: { rows: R[] }) {
     },
     {
       accessorKey: 'rate',
-      header: 'Rate',
+      header: 'Exchange rate',
       cell: ({ row: { original: r } }) =>
         r.currency === 'TZS' ? <span className="text-muted-foreground">—</span> : r.rate ? <span className="num text-muted-foreground">{formatRate(r.rate)}</span> : <Pill color="rose">Missing</Pill>,
-      meta: { align: 'right', label: 'Rate (TZS per unit)', value: r => r.rate ?? '' },
+      meta: { align: 'right', label: 'Exchange rate (TZS)', value: r => r.rate ?? '' },
     },
     {
       accessorKey: 'amount_tzs',
@@ -461,7 +461,7 @@ export function PurchasesTable({ rows }: { rows: R[] }) {
               icon: Wallet,
               onSelect: () => open('payment', { defaults: { payment_type: 'vehicle_purchase', direction: 'out', related_id: r.id, currency: r.currency, rate: r.rate ? toDecimal(r.rate)!.toString() : '' } }),
             },
-            { label: 'Open vehicle', icon: CarFront, href: `/vehicles/${r.vehicle_id}` },
+            { label: 'Open car', icon: CarFront, href: `/vehicles/${r.vehicle_id}` },
             { separator: true },
             {
               label: 'Archive',
@@ -470,7 +470,7 @@ export function PurchasesTable({ rows }: { rows: R[] }) {
               onSelect: () =>
                 confirm({
                   title: `Archive ${r.code}?`,
-                  description: 'The purchase is removed from the vehicle cost. The audit log keeps a record.',
+                  description: 'The purchase is removed from the cost of this car. Change history keeps a record.',
                   destructive: true,
                   confirmLabel: 'Archive',
                   onConfirm: () => archiveRecord('purchase', r.id),
@@ -487,14 +487,14 @@ export function PurchasesTable({ rows }: { rows: R[] }) {
       <DataTable
         data={rows}
         columns={columns}
-        searchPlaceholder="Search purchase, vehicle, chassis, seller…"
+        searchPlaceholder="Search purchase, car, chassis, seller…"
         filters={[
           { column: 'currency', title: 'Currency' },
           { column: 'payment_status', title: 'Paid', options: ['paid', 'partial', 'unpaid'].map(v => ({ value: v, label: PAYMENT_STATUS_LABEL[v] })) },
         ]}
         exportName="purchases"
         onRowClick={r => open('purchase', { record: r })}
-        empty={<EmptyState icon={ShoppingCart} title="No purchases yet" description="Record the agreed buying price for each vehicle." action={<OpenFormButton kind="purchase" label="Add purchase" />} />}
+        empty={<EmptyState icon={ShoppingCart} title="No purchases yet" description="Enter the agreed buying price for each car." action={<OpenFormButton kind="purchase" label="Add purchase" />} />}
       />
       {dialog}
     </>
@@ -513,14 +513,14 @@ export function ExpensesTable({ rows }: { rows: R[] }) {
     {
       accessorKey: 'scope',
       header: 'Type',
-      cell: ({ getValue }) => (getValue() === 'vehicle' ? <Pill color="indigo">Vehicle</Pill> : <Pill color="stone">General</Pill>),
-      meta: { label: 'Scope', value: r => (r.scope === 'vehicle' ? 'Vehicle-specific' : 'General business') },
+      cell: ({ getValue }) => (getValue() === 'vehicle' ? <Pill color="indigo">Car</Pill> : <Pill color="stone">Office</Pill>),
+      meta: { label: 'Scope', value: r => (r.scope === 'vehicle' ? 'Vehicle-specific' : 'Office & running') },
     },
     { accessorKey: 'category_name', header: 'Category', meta: { label: 'Category' } },
     {
       id: 'vehicle',
       accessorFn: r => r.vehicle_code ?? '',
-      header: 'Vehicle',
+      header: 'Car',
       cell: ({ row: { original: r } }) =>
         r.vehicle_id ? (
           <Link href={`/vehicles/${r.vehicle_id}`} className="hover:underline">
@@ -529,7 +529,7 @@ export function ExpensesTable({ rows }: { rows: R[] }) {
         ) : (
           <span className="text-muted-foreground">—</span>
         ),
-      meta: { label: 'Vehicle', value: r => `${r.vehicle_code ?? ''} ${r.vehicle_name ?? ''}` },
+      meta: { label: 'Car', value: r => `${r.vehicle_code ?? ''} ${r.vehicle_name ?? ''}` },
     },
     {
       accessorKey: 'description',
@@ -598,9 +598,9 @@ export function ExpensesTable({ rows }: { rows: R[] }) {
       <DataTable
         data={rows}
         columns={columns}
-        searchPlaceholder="Search expense, vehicle, description, payee…"
+        searchPlaceholder="Search cost, car, description, paid to…"
         filters={[
-          { column: 'scope', title: 'Type', options: [{ value: 'vehicle', label: 'Vehicle cost' }, { value: 'general', label: 'General business' }] },
+          { column: 'scope', title: 'Type', options: [{ value: 'vehicle', label: 'Car cost' }, { value: 'general', label: 'Office & running' }] },
           { column: 'category_name', title: 'Category' },
           { column: 'currency', title: 'Currency' },
           { column: 'payment_status', title: 'Paid', options: ['paid', 'partial', 'unpaid'].map(v => ({ value: v, label: PAYMENT_STATUS_LABEL[v] })) },
@@ -608,7 +608,7 @@ export function ExpensesTable({ rows }: { rows: R[] }) {
         initialHidden={{ currency: false }}
         exportName="expenses"
         onRowClick={r => open('expense', { record: r })}
-        empty={<EmptyState icon={Receipt} title="No expenses yet" description="Record vehicle costs (RIKSO, port, customs…) and general overheads separately." action={<OpenFormButton kind="expense" label="Add expense" />} />}
+        empty={<EmptyState icon={Receipt} title="No expenses yet" description="Record car costs (RIKSO, port, customs…) and office / running costs separately." action={<OpenFormButton kind="expense" label="Add expense" />} />}
       />
       {dialog}
     </>
@@ -637,39 +637,39 @@ export function InvestmentsTable({ rows }: { rows: R[] }) {
       accessorKey: 'bank_charges_pkr',
       header: 'Bank fee',
       cell: ({ getValue }) => <Money value={getValue() as string} currency="PKR" muted />,
-      meta: { align: 'right', label: 'Bank charges (PKR)', value: r => r.bank_charges_pkr, total: total('bank_charges_pkr', 'PKR') },
+      meta: { align: 'right', label: 'Bank fees (PKR)', value: r => r.bank_charges_pkr, total: total('bank_charges_pkr', 'PKR') },
     },
     {
       accessorKey: 'rate_jpy_per_pkr',
-      header: 'JPY/PKR',
+      header: 'Yen per Rupee',
       cell: ({ getValue }) => (getValue() ? <span className="num">{formatRate(getValue() as string)}</span> : <Pill color="rose">Missing</Pill>),
-      meta: { align: 'right', label: 'Rate (JPY per PKR)', value: r => r.rate_jpy_per_pkr ?? '' },
+      meta: { align: 'right', label: 'Yen per 1 Rupee', value: r => r.rate_jpy_per_pkr ?? '' },
     },
     {
       accessorKey: 'jpy_received',
-      header: 'JPY received',
+      header: 'Yen received',
       cell: ({ getValue }) => <Money value={getValue() as string} currency="JPY" />,
       sortingFn: sortNum('jpy_received'),
-      meta: { align: 'right', label: 'JPY received', value: r => r.jpy_received, total: total('jpy_received', 'JPY') },
+      meta: { align: 'right', label: 'Yen received', value: r => r.jpy_received, total: total('jpy_received', 'JPY') },
     },
     {
       accessorKey: 'conversion_charges_jpy',
       header: 'Conv. fee',
       cell: ({ getValue }) => <Money value={getValue() as string} currency="JPY" muted />,
-      meta: { align: 'right', label: 'Conversion charges (JPY)', value: r => r.conversion_charges_jpy, total: total('conversion_charges_jpy', 'JPY') },
+      meta: { align: 'right', label: 'Exchange fees (JPY)', value: r => r.conversion_charges_jpy, total: total('conversion_charges_jpy', 'JPY') },
     },
     {
       accessorKey: 'net_jpy',
-      header: 'Net JPY',
+      header: 'Yen after fees',
       cell: ({ getValue }) => <Money value={getValue() as string} currency="JPY" className="font-medium" />,
       sortingFn: sortNum('net_jpy'),
-      meta: { align: 'right', label: 'Net JPY available', value: r => r.net_jpy, total: total('net_jpy', 'JPY') },
+      meta: { align: 'right', label: 'Yen after fees', value: r => r.net_jpy, total: total('net_jpy', 'JPY') },
     },
     {
       accessorKey: 'fees_pkr_equiv',
-      header: 'Fees (PKR eq.)',
+      header: 'All fees (in PKR)',
       cell: ({ getValue }) => <Money value={getValue() as string} currency="PKR" muted />,
-      meta: { align: 'right', label: 'Total fees (PKR equiv.)', value: r => r.fees_pkr_equiv, total: total('fees_pkr_equiv', 'PKR') },
+      meta: { align: 'right', label: 'All fees (in PKR)', value: r => r.fees_pkr_equiv, total: total('fees_pkr_equiv', 'PKR') },
     },
     {
       id: 'actions',
@@ -700,7 +700,7 @@ export function InvestmentsTable({ rows }: { rows: R[] }) {
         exportName="investments"
         initialHidden={{ transfer_ref: false, fees_pkr_equiv: false }}
         onRowClick={r => open('investment', { record: r })}
-        empty={<EmptyState icon={ArrowLeftRight} title="No investments recorded" description="Record each PKR transfer and the actual JPY received." action={<OpenFormButton kind="investment" label="Add investment" />} />}
+        empty={<EmptyState icon={ArrowLeftRight} title="No money sent yet" description="Record each Rupee transfer and the Yen you actually received." action={<OpenFormButton kind="investment" label="Add money sent" />} />}
       />
       {dialog}
     </>
@@ -714,7 +714,7 @@ export function JpyLedgerTable({ rows }: { rows: R[] }) {
     {
       accessorKey: 'kind',
       header: 'Type',
-      cell: ({ getValue }) => (getValue() === 'investment' ? <Pill color="emerald">Conversion in</Pill> : <Pill color="rose">Payment out</Pill>),
+      cell: ({ getValue }) => (getValue() === 'investment' ? <Pill color="emerald">Rupees changed to Yen</Pill> : <Pill color="rose">Payment out</Pill>),
       meta: { label: 'Type' },
     },
     { accessorKey: 'description', header: 'Description', cell: ({ getValue }) => <span className="capitalize">{getValue() as string}</span>, meta: { label: 'Description' } },
@@ -722,19 +722,19 @@ export function JpyLedgerTable({ rows }: { rows: R[] }) {
       accessorKey: 'jpy_in',
       header: 'In',
       cell: ({ getValue }) => (Number(getValue()) ? <Money value={getValue() as string} currency="JPY" tone="pos" /> : null),
-      meta: { align: 'right', label: 'JPY in', value: r => r.jpy_in, total: total('jpy_in', 'JPY') },
+      meta: { align: 'right', label: 'Yen in', value: r => r.jpy_in, total: total('jpy_in', 'JPY') },
     },
     {
       accessorKey: 'jpy_out',
       header: 'Out',
       cell: ({ getValue }) => (Number(getValue()) ? <Money value={getValue() as string} currency="JPY" tone="neg" /> : null),
-      meta: { align: 'right', label: 'JPY out', value: r => r.jpy_out, total: total('jpy_out', 'JPY') },
+      meta: { align: 'right', label: 'Yen out', value: r => r.jpy_out, total: total('jpy_out', 'JPY') },
     },
     {
       accessorKey: 'balance_jpy',
       header: 'Balance',
       cell: ({ getValue }) => <Money value={getValue() as string} currency="JPY" className="font-medium" tone={Number(getValue()) < 0 ? 'neg' : undefined} />,
-      meta: { align: 'right', label: 'Running balance (JPY)', value: r => r.balance_jpy },
+      meta: { align: 'right', label: 'Yen left (JPY)', value: r => r.balance_jpy },
     },
   ]
   return (
@@ -744,7 +744,7 @@ export function JpyLedgerTable({ rows }: { rows: R[] }) {
       exportName="jpy-ledger"
       searchPlaceholder="Search ledger…"
       dense
-      empty={<EmptyState icon={ArrowLeftRight} title="The JPY wallet is empty" description="Investments add JPY; money-out payments in JPY spend it." />}
+      empty={<EmptyState icon={ArrowLeftRight} title="The Yen wallet is empty" description="Money sent adds Yen. Payments made in Yen use it up." />}
     />
   )
 }
@@ -761,25 +761,25 @@ export function SalesTable({ rows }: { rows: R[] }) {
     {
       id: 'vehicle',
       accessorFn: r => r.vehicle_code,
-      header: 'Vehicle',
+      header: 'Car',
       cell: ({ row: { original: r } }) => (
         <span>
           <span className="num font-medium">{r.vehicle_code}</span> <span className="text-muted-foreground">{r.vehicle_name} {r.vehicle_year}</span>
         </span>
       ),
-      meta: { label: 'Vehicle', value: r => `${r.vehicle_code} ${r.vehicle_name} ${r.vehicle_year ?? ''}` },
+      meta: { label: 'Car', value: r => `${r.vehicle_code} ${r.vehicle_name} ${r.vehicle_year ?? ''}` },
     },
     {
       id: 'buyer',
       accessorFn: r => r.buyer_name ?? '',
-      header: 'Buyer',
+      header: 'Customer',
       cell: ({ row: { original: r } }) => (
         <div className="leading-tight">
           <div>{r.buyer_name ?? '—'}</div>
           {r.buyer_phone && <div className="num text-xs text-muted-foreground">{r.buyer_phone}</div>}
         </div>
       ),
-      meta: { label: 'Buyer', value: r => `${r.buyer_name ?? ''} ${r.buyer_phone ?? ''}` },
+      meta: { label: 'Customer', value: r => `${r.buyer_name ?? ''} ${r.buyer_phone ?? ''}` },
     },
     {
       accessorKey: 'status',
@@ -792,14 +792,14 @@ export function SalesTable({ rows }: { rows: R[] }) {
       header: 'Price',
       cell: ({ getValue }) => <Money value={getValue() as string} />,
       sortingFn: sortNum('net_price_tzs'),
-      meta: { align: 'right', label: 'Net price (TZS)', value: r => r.net_price_tzs },
+      meta: { align: 'right', label: 'Final price (TZS)', value: r => r.net_price_tzs },
     },
     {
       accessorKey: 'counted_value_tzs',
-      header: 'Counted',
+      header: 'Counts as sold',
       cell: ({ getValue }) => <Money value={getValue() as string} className="font-medium" />,
       sortingFn: sortNum('counted_value_tzs'),
-      meta: { align: 'right', label: 'Counted sale value (TZS)', value: r => r.counted_value_tzs, total: total('counted_value_tzs') },
+      meta: { align: 'right', label: 'Sale amount (TZS)', value: r => r.counted_value_tzs, total: total('counted_value_tzs') },
     },
     {
       accessorKey: 'received_tzs',
@@ -810,7 +810,7 @@ export function SalesTable({ rows }: { rows: R[] }) {
     },
     {
       accessorKey: 'balance_tzs',
-      header: 'Balance due',
+      header: 'Still to pay',
       cell: ({ getValue }) => <Money value={getValue() as string} tone={Number(getValue()) > 0.5 ? 'neg' : undefined} muted={Number(getValue()) <= 0.5} />,
       sortingFn: sortNum('balance_tzs'),
       meta: { align: 'right', label: 'Balance due (TZS)', value: r => r.balance_tzs, total: total('balance_tzs') },
@@ -825,10 +825,10 @@ export function SalesTable({ rows }: { rows: R[] }) {
             { label: 'Edit', icon: Pencil, onSelect: () => open('sale', { record: r }) },
             { label: 'Record customer payment', icon: Wallet, onSelect: () => open('payment', { defaults: { payment_type: 'customer_sale', direction: 'in', related_id: r.id } }) },
             ...(r.status === 'reserved'
-              ? [{ label: 'Complete sale', icon: CircleCheck, onSelect: () => confirm({ title: `Complete ${r.code}?`, description: 'The vehicle will be marked Sold and the sale counted in totals.', confirmLabel: 'Complete sale', onConfirm: () => setSaleStatus(r.id, 'completed') }) }]
+              ? [{ label: 'Complete sale', icon: CircleCheck, onSelect: () => confirm({ title: `Complete ${r.code}?`, description: 'The car will be marked Sold and the sale added to totals.', confirmLabel: 'Complete sale', onConfirm: () => setSaleStatus(r.id, 'completed') }) }]
               : []),
             ...(r.status !== 'cancelled'
-              ? [{ label: 'Cancel sale', icon: Ban, onSelect: () => confirm({ title: `Cancel ${r.code}?`, description: 'The vehicle goes back to its previous status. Payments already received stay recorded — record a refund if money was returned.', confirmLabel: 'Cancel sale', destructive: true, onConfirm: () => setSaleStatus(r.id, 'cancelled') }) }]
+              ? [{ label: 'Cancel sale', icon: Ban, onSelect: () => confirm({ title: `Cancel ${r.code}?`, description: 'The car goes back to its previous status. Payments already received stay recorded — record a refund if money was returned.', confirmLabel: 'Cancel sale', destructive: true, onConfirm: () => setSaleStatus(r.id, 'cancelled') }) }]
               : []),
             { separator: true },
             { label: 'Archive', icon: Archive, destructive: true, onSelect: () => confirm({ title: `Archive ${r.code}?`, destructive: true, confirmLabel: 'Archive', onConfirm: () => archiveSale(r.id) }) },
@@ -843,12 +843,12 @@ export function SalesTable({ rows }: { rows: R[] }) {
       <DataTable
         data={rows}
         columns={columns}
-        searchPlaceholder="Search sale, vehicle, buyer, phone…"
+        searchPlaceholder="Search sale, car, customer, phone…"
         filters={[{ column: 'status', title: 'Status', options: ['reserved', 'completed', 'cancelled'].map(v => ({ value: v, label: v[0].toUpperCase() + v.slice(1) })) }]}
         exportName="sales"
         rowHref={r => `/sales/${r.id}`}
         initialHidden={{ net_price_tzs: false }}
-        empty={<EmptyState icon={BadgeDollarSign} title="No sales yet" description="Completing a sale marks the vehicle Sold and counts it in profit." action={<OpenFormButton kind="sale" label="Record sale" />} />}
+        empty={<EmptyState icon={BadgeDollarSign} title="No sales yet" description="When a sale is completed, the car is marked Sold and added to profit." action={<OpenFormButton kind="sale" label="Record sale" />} />}
       />
       {dialog}
     </>
@@ -866,9 +866,9 @@ export function PaymentsTable({ rows }: { rows: R[] }) {
     dateCol('payment_date'),
     {
       accessorKey: 'direction',
-      header: 'In / out',
+      header: 'Money in / out',
       cell: ({ getValue }) => <DirectionBadge direction={getValue() as string} />,
-      meta: { label: 'Direction', value: r => (r.direction === 'in' ? 'Money In' : 'Money Out') },
+      meta: { label: 'Money in / out', value: r => (r.direction === 'in' ? 'Money In' : 'Money Out') },
     },
     {
       accessorKey: 'payment_type',
@@ -893,7 +893,7 @@ export function PaymentsTable({ rows }: { rows: R[] }) {
       id: 'party',
       accessorFn: r => r.counterparty ?? r.supplier_name ?? r.buyer_name ?? '',
       header: 'Paid to / from',
-      meta: { label: 'Counterparty', value: r => `${r.counterparty ?? ''} ${r.supplier_name ?? ''} ${r.buyer_name ?? ''} ${r.reference ?? ''}` },
+      meta: { label: 'Paid to / from', value: r => `${r.counterparty ?? ''} ${r.supplier_name ?? ''} ${r.buyer_name ?? ''} ${r.reference ?? ''}` },
     },
     { accessorKey: 'method', header: 'Method', meta: { label: 'Method' } },
     { accessorKey: 'currency', header: 'Cur.', meta: { label: 'Currency' } },
@@ -931,7 +931,7 @@ export function PaymentsTable({ rows }: { rows: R[] }) {
               onSelect: () =>
                 confirm({
                   title: `Archive payment ${r.code}?`,
-                  description: 'Balances and paid status recalculate without this payment. For returned money prefer recording a refund (money in/out) so history stays complete.',
+                  description: 'Amounts owed will update without this payment. If money was returned, record a refund instead so the history stays complete.',
                   destructive: true,
                   confirmLabel: 'Archive',
                   onConfirm: () => archiveRecord('payment', r.id),
@@ -950,7 +950,7 @@ export function PaymentsTable({ rows }: { rows: R[] }) {
         columns={columns}
         searchPlaceholder="Search reference, record, counterparty…"
         filters={[
-          { column: 'direction', title: 'In / out', options: [{ value: 'in', label: 'Money in' }, { value: 'out', label: 'Money out' }] },
+          { column: 'direction', title: 'Money in / out', options: [{ value: 'in', label: 'Money in' }, { value: 'out', label: 'Money out' }] },
           { column: 'payment_type', title: 'Type' },
           { column: 'method', title: 'Method' },
           { column: 'currency', title: 'Currency' },
@@ -974,7 +974,7 @@ export function BuyersTable({ rows }: { rows: R[] }) {
   const columns: ColumnDef<R>[] = [
     {
       accessorKey: 'full_name',
-      header: 'Buyer',
+      header: 'Customer',
       cell: ({ row: { original: r } }) => (
         <Link href={`/buyers/${r.id}`} className="leading-tight hover:underline">
           <div className="font-medium">{r.full_name}</div>
@@ -986,7 +986,7 @@ export function BuyersTable({ rows }: { rows: R[] }) {
     { accessorKey: 'phone', header: 'Phone', cell: ({ getValue }) => <span className="num">{(getValue() as string) ?? '—'}</span>, meta: { label: 'Phone' } },
     { accessorKey: 'email', header: 'Email', meta: { label: 'Email' } },
     { accessorKey: 'location', header: 'Location', meta: { label: 'Location' } },
-    { accessorKey: 'sales_count', header: 'Purchases', meta: { align: 'right', label: 'Vehicles bought' } },
+    { accessorKey: 'sales_count', header: 'Purchases', meta: { align: 'right', label: 'Cars bought' } },
     {
       accessorKey: 'total_tzs',
       header: 'Total value',
@@ -1027,7 +1027,7 @@ export function BuyersTable({ rows }: { rows: R[] }) {
         exportName="buyers"
         rowHref={r => `/buyers/${r.id}`}
         initialHidden={{ email: false }}
-        empty={<EmptyState icon={Users} title="No buyers yet" description="Buyers are added when you record a sale, or here." action={<OpenFormButton kind="buyer" label="Add buyer" />} />}
+        empty={<EmptyState icon={Users} title="No customers yet" description="Customers are added when you record a sale, or here." action={<OpenFormButton kind="buyer" label="Add customer" />} />}
       />
       {dialog}
     </>
@@ -1056,10 +1056,10 @@ export function SuppliersTable({ rows }: { rows: R[] }) {
     { accessorKey: 'record_count', header: 'Records', meta: { align: 'right', label: 'Records' } },
     {
       accessorKey: 'billed_tzs',
-      header: 'Billed',
+      header: 'Total bill',
       cell: ({ getValue }) => <Money value={getValue() as string} />,
       sortingFn: sortNum('billed_tzs'),
-      meta: { align: 'right', label: 'Billed (TZS)', value: r => r.billed_tzs, total: total('billed_tzs') },
+      meta: { align: 'right', label: 'Total bill (TZS)', value: r => r.billed_tzs, total: total('billed_tzs') },
     },
     {
       accessorKey: 'paid_tzs',
@@ -1070,10 +1070,10 @@ export function SuppliersTable({ rows }: { rows: R[] }) {
     },
     {
       accessorKey: 'balance_tzs',
-      header: 'Outstanding',
+      header: 'Still owed',
       cell: ({ getValue }) => <Money value={getValue() as string} className="font-medium" tone={Number(getValue()) < -0.5 ? 'pos' : undefined} />,
       sortingFn: sortNum('balance_tzs'),
-      meta: { align: 'right', label: 'Outstanding (TZS)', value: r => r.balance_tzs, total: total('balance_tzs') },
+      meta: { align: 'right', label: 'Still owed (TZS)', value: r => r.balance_tzs, total: total('balance_tzs') },
     },
     {
       id: 'actions',

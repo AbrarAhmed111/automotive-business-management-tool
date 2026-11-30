@@ -9,14 +9,14 @@ import { AuditDiff } from '@/components/details/audit-diff'
 import { formatDateTime } from '@/lib/format'
 
 const ENTITY: Record<string, string> = {
-  vehicles: 'Vehicle',
+  vehicles: 'Car',
   containers: 'Container',
   vehicle_purchases: 'Purchase',
   expenses: 'Expense',
-  investments: 'Investment',
+  investments: 'Money sent',
   sales: 'Sale',
   payments: 'Payment',
-  buyers: 'Buyer',
+  buyers: 'Customer',
   suppliers: 'Supplier',
   documents: 'Document',
   business_settings: 'Settings',
@@ -43,8 +43,8 @@ export function AuditTable({ rows }: { rows: any[] }) {
     {
       id: 'entity',
       accessorFn: r => ENTITY[r.entity_type] ?? r.entity_type,
-      header: 'Record type',
-      meta: { label: 'Record type' },
+      header: 'What was changed',
+      meta: { label: 'What was changed' },
     },
     {
       accessorKey: 'entity_code',
@@ -71,7 +71,7 @@ export function AuditTable({ rows }: { rows: any[] }) {
       data={rows}
       columns={columns}
       searchPlaceholder="Search record, change…"
-      filters={[{ column: 'action', title: 'Action' }, { column: 'entity', title: 'Record type' }]}
+      filters={[{ column: 'action', title: 'Action' }, { column: 'entity', title: 'What was changed' }]}
       exportName="audit-log"
       dense
       empty={<EmptyState icon={History} title="No activity yet" />}
