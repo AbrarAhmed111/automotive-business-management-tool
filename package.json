@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "db:migrate": "tsx scripts/db-migrate.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db-migrate.ts",
+    "move-to-supabase": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/move-to-supabase.ts",
     "owner:reset-password": "tsx scripts/reset-owner-password.ts",
     "format": "prettier --write ."
   },
