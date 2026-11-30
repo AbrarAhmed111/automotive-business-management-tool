@@ -34,10 +34,10 @@ type SP = Promise<{ range?: string; from?: string; to?: string }>
 
 function Onboarding() {
   const steps = [
-    { kind: 'container' as const, label: 'Add a container', text: 'Enter its total freight once.' },
-    { kind: 'vehicle' as const, label: 'Add vehicles', text: 'Link them to the container.' },
-    { kind: 'purchase' as const, label: 'Record purchases', text: 'Buying price + actual rate.' },
-    { kind: 'investment' as const, label: 'Record investment', text: 'PKR sent, JPY received.' },
+    { kind: 'container' as const, label: 'Add a container', text: 'Enter the shipping cost once.' },
+    { kind: 'vehicle' as const, label: 'Add cars', text: 'Put them in the container.' },
+    { kind: 'purchase' as const, label: 'Record purchases', text: 'Car price and exchange rate.' },
+    { kind: 'investment' as const, label: 'Record money sent', text: 'Rupees sent, Yen received.' },
   ]
   return (
     <div className="mb-8 overflow-hidden rounded-2xl border bg-card shadow-xs">
@@ -48,11 +48,11 @@ function Onboarding() {
           </span>
           <h2 className="text-xl font-semibold tracking-tight">Move your business off the spreadsheet</h2>
           <p className="text-sm text-muted-foreground">
-            Import the Excel tracker in one go, or start entering records. Every figure below fills in automatically.
+            Upload your Excel sheet in one go, or start adding cars. All the numbers below fill in by themselves.
           </p>
           <Button asChild>
             <Link href="/import">
-              <Upload /> Import Excel workbook
+              <Upload /> Upload Excel sheet
             </Link>
           </Button>
         </div>
@@ -86,8 +86,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
         title="Dashboard"
         description={
           filtered
-            ? `Showing money movements for ${range.label}. Stock figures are as of today.`
-            : 'Live figures from every vehicle, container, purchase, expense, sale and payment.'
+            ? `Showing money for ${range.label}. Car counts are as of today.`
+            : 'A quick look at your whole business: cars, money in, money out and profit.'
         }
         actions={<DateRangeFilter preset={range.preset} from={range.from} to={range.to} />}
       />
@@ -102,13 +102,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
           <TriangleAlert className="size-4 shrink-0 text-warning" />
           <span className="min-w-0 flex-1">
             <span className="font-medium">
-              {k.checks.needsAttention} data issue{k.checks.needsAttention === 1 ? ' needs' : 's need'} attention
+              {k.checks.needsAttention} thing{k.checks.needsAttention === 1 ? ' needs' : 's need'} checking
             </span>
             {Math.abs(k.checks.unlinkedCosts) >= 1 && (
-              <span className="text-muted-foreground"> · {formatMoney(k.checks.unlinkedCosts)} of costs not linked to a vehicle</span>
+              <span className="text-muted-foreground"> · {formatMoney(k.checks.unlinkedCosts)} of costs not linked to any car</span>
             )}
           </span>
-          <span className="text-xs font-medium">Review →</span>
+          <span className="text-xs font-medium">Check now →</span>
         </Link>
       )}
 
@@ -118,62 +118,62 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
           emphasis
           label={`Total sales${periodNote}`}
           value={formatMoney(k.sales.total)}
-          sub={`${k.sales.soldCount} vehicle${k.sales.soldCount === 1 ? '' : 's'} sold`}
+          sub={`${k.sales.soldCount} car${k.sales.soldCount === 1 ? '' : 's'} sold`}
           icon={BadgeDollarSign}
           tone="brand"
           href="/sales"
-          info="Selling price minus discount of completed sales. Reserved and cancelled sales are not counted."
+          info="Money from cars sold (after any discount). Reserved or cancelled sales are not counted."
         />
         <KpiCard
           emphasis
-          label="Profit / loss on sold vehicles"
+          label="Profit on cars sold"
           value={formatMoney(k.sales.profit, 'TZS', { signed: true })}
           tone={k.sales.profit < 0 ? 'neg' : k.sales.profit > 0 ? 'pos' : undefined}
           icon={k.sales.profit < 0 ? TrendingDown : TrendingUp}
-          sub={`Gains ${formatCompact(k.sales.gains)} · Losses ${formatCompact(k.sales.losses)}`}
-          info="Counted sale value − selling expenses − landed cost, for vehicles with a completed sale in the period."
+          sub={`Made ${formatCompact(k.sales.gains)} · Lost ${formatCompact(k.sales.losses)}`}
+          info="Selling price minus everything the car cost you (buying, shipping, repairs and selling costs)."
         />
         <KpiCard
           emphasis
-          label="Profit after general expenses"
+          label="Final profit (after office costs)"
           value={formatMoney(k.sales.profitAfterGeneral, 'TZS', { signed: true })}
           tone={k.sales.profitAfterGeneral < 0 ? 'neg' : k.sales.profitAfterGeneral > 0 ? 'pos' : undefined}
           icon={Landmark}
-          sub={`General expenses ${formatCompact(k.sales.generalExpenses, 'TZS')}`}
-          info="Profit / loss on sold vehicles minus general business expenses (rent, salaries…). General expenses are never part of landed cost."
+          sub={`Office costs ${formatCompact(k.sales.generalExpenses, 'TZS')}`}
+          info="Profit on cars sold minus office and running costs like rent and salaries. This is what the business really earned."
         />
         <KpiCard
           emphasis
-          label="Stock value at landed cost"
+          label="Value of unsold cars"
           value={formatMoney(k.sales.stockValue)}
-          sub={`${k.vehicles.inStock} unsold vehicle${k.vehicles.inStock === 1 ? '' : 's'} · as of today`}
+          sub={`${k.vehicles.inStock} car${k.vehicles.inStock === 1 ? '' : 's'} not sold yet · today`}
           icon={PackageOpen}
           href="/vehicles"
-          info="Total landed cost of vehicles that do not yet have a completed sale."
+          info="What you paid in total (buying, shipping, repairs) for cars that are not sold yet."
         />
       </section>
 
       {/* Vehicles */}
       <section>
-        <SectionTitle>Vehicles</SectionTitle>
+        <SectionTitle>Cars</SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <KpiCard label="Total vehicles" value={k.vehicles.total} icon={CarFront} href="/vehicles" />
-          <KpiCard label="In stock" value={k.vehicles.inStock} sub="Total − sold" href="/vehicles" />
+          <KpiCard label="All cars" value={k.vehicles.total} icon={CarFront} href="/vehicles" />
+          <KpiCard label="Not sold yet" value={k.vehicles.inStock} sub="Still with you" href="/vehicles" />
           <KpiCard label="Sold" value={k.vehicles.sold} href="/sales" />
-          <KpiCard label="In transit" value={k.vehicles.inTransit} icon={Ship} sub="Status flagged as in transit" />
-          <KpiCard label="Reserved" value={k.vehicles.reserved} sub="Reserved sales" href="/sales" />
+          <KpiCard label="In transit" value={k.vehicles.inTransit} icon={Ship} sub="On the way" />
+          <KpiCard label="Reserved" value={k.vehicles.reserved} sub="Held for a customer" href="/sales" />
         </div>
       </section>
 
       <section className="grid gap-4 xl:grid-cols-3">
-        <Panel title="Sales, costs & profit by month" description={filtered ? range.label : 'Last 12 months'} className="xl:col-span-2">
+        <Panel title="Money each month" description={filtered ? range.label : 'Last 12 months'} className="xl:col-span-2">
           <MonthlyChart data={d.monthly} />
         </Panel>
-        <Panel title="Vehicles by status" aside={<Link href="/vehicles" className="text-xs text-muted-foreground hover:text-foreground">View all</Link>}>
+        <Panel title="Where your cars are" aside={<Link href="/vehicles" className="text-xs text-muted-foreground hover:text-foreground">View all</Link>}>
           <StatusChart data={d.statusCounts} />
           {d.longInStock > 0 && (
             <p className="mt-4 flex items-center gap-1.5 rounded-lg bg-warning-soft px-2.5 py-1.5 text-xs text-warning">
-              <Clock className="size-3.5" /> {d.longInStock} vehicle{d.longInStock === 1 ? '' : 's'} in stock longer than{' '}
+              <Clock className="size-3.5" /> {d.longInStock} car{d.longInStock === 1 ? '' : 's'} not sold for more than{' '}
               {d.settings.long_in_stock_days} days
             </p>
           )}
@@ -182,15 +182,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
 
       {/* Costs */}
       <section>
-        <SectionTitle>Costs (TZS){periodNote}</SectionTitle>
+        <SectionTitle>What you spent on cars (TZS){periodNote}</SectionTitle>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <KpiCard label="Purchase costs" value={formatMoney(k.costs.purchases)} href="/purchases" info="Buying price × the rate recorded on each purchase." />
-          <KpiCard label="Freight (containers)" value={formatMoney(k.costs.freight)} href="/containers" info="Total container freight, split across vehicles automatically." />
-          <KpiCard label="Individual vehicle expenses" value={formatMoney(k.costs.vehicleExpenses)} href="/expenses" />
+          <KpiCard label="Buying cars" value={formatMoney(k.costs.purchases)} href="/purchases" info="Price paid for the cars, changed to TZS at the rate you entered." />
+          <KpiCard label="Shipping" value={formatMoney(k.costs.freight)} href="/containers" info="Container shipping costs. Shared between the cars in each container automatically." />
+          <KpiCard label="Repairs & other car costs" info="Money spent on a single car, like repairs, port fees or transport." value={formatMoney(k.costs.vehicleExpenses)} href="/expenses" />
           <KpiCard
-            label="Total landed cost"
+            label="Total cost of cars"
             value={formatMoney(k.costs.landed)}
-            info="Purchase costs + container freight + vehicle expenses."
+            info="Buying + shipping + repairs and other car costs."
             tone="brand"
             icon={Receipt}
           />
@@ -198,38 +198,38 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Landed cost breakdown" description="Buying price, freight and every vehicle expense category">
+        <Panel title="Where the money went" description="Buying, shipping and every kind of car cost">
           <CostBreakdownChart data={d.costBreakdown} />
         </Panel>
-        <Panel title="Sales vs cost">
+        <Panel title="Sold vs spent">
           <SalesVsCostChart landedSold={k.sales.landedSold} sales={k.sales.total} profit={k.sales.profit} stock={k.sales.stockValue} />
         </Panel>
       </section>
 
       {/* Investment */}
       <section>
-        <SectionTitle aside={<Link href="/investments" className="text-xs text-muted-foreground hover:text-foreground">Open JPY wallet →</Link>}>
-          Investment & currency (PKR → JPY){periodNote}
+        <SectionTitle aside={<Link href="/investments" className="text-xs text-muted-foreground hover:text-foreground">Open Yen wallet →</Link>}>
+          Money sent to Japan (Rupees to Yen){periodNote}
         </SectionTitle>
         <div className="grid gap-4 2xl:grid-cols-[1.3fr_1fr]">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <KpiCard label="Investment sent" value={formatMoney(k.investment.pkrSent, 'PKR')} />
-            <KpiCard label="PKR converted (net)" value={formatMoney(k.investment.pkrConverted, 'PKR')} sub="After bank charges" />
-            <KpiCard label="JPY received" value={formatMoney(k.investment.jpyReceived, 'JPY')} />
-            <KpiCard label="JPY spent" value={formatMoney(k.investment.jpySpent, 'JPY')} sub="Money-out payments in JPY" />
+            <KpiCard label="Rupees sent" value={formatMoney(k.investment.pkrSent, 'PKR')} />
+            <KpiCard label="Rupees changed to Yen" value={formatMoney(k.investment.pkrConverted, 'PKR')} sub="After bank fees" />
+            <KpiCard label="Yen received" value={formatMoney(k.investment.jpyReceived, 'JPY')} />
+            <KpiCard label="Yen spent" value={formatMoney(k.investment.jpySpent, 'JPY')} sub="Payments made in Yen" />
             <KpiCard
-              label="Remaining JPY balance"
+              label="Yen left to spend"
               value={formatMoney(k.investment.jpyRemaining, 'JPY')}
               tone={k.investment.jpyRemaining < 0 ? 'neg' : 'pos'}
               icon={Coins}
               sub="All time, after fees"
               className="col-span-2"
-              info="Net JPY available from all conversions − all JPY money-out payments."
+              info="All Yen you received, minus all Yen you have paid out."
             />
-            <KpiCard label="Bank fees (PKR)" value={formatMoney(k.investment.bankFeesPkr, 'PKR')} />
-            <KpiCard label="Conversion charges" value={formatMoney(k.investment.conversionJpy, 'JPY')} sub={`Total fees ≈ ${formatMoney(k.investment.feesPkr, 'PKR')}`} />
+            <KpiCard label="Bank fees (Rupees)" value={formatMoney(k.investment.bankFeesPkr, 'PKR')} />
+            <KpiCard label="Exchange fees" value={formatMoney(k.investment.conversionJpy, 'JPY')} sub={`All fees about ${formatMoney(k.investment.feesPkr, 'PKR')}`} />
           </div>
-          <Panel title="JPY funding">
+          <Panel title="Yen in and out">
             <JpyFundingChart
               received={k.investment.jpyReceived}
               charges={k.investment.conversionJpy}
@@ -242,29 +242,29 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
 
       {/* Cash */}
       <section>
-        <SectionTitle>Payments & balances (TZS){periodNote}</SectionTitle>
+        <SectionTitle>Money in & out (TZS){periodNote}</SectionTitle>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <KpiCard label="Cash received" value={formatMoney(k.cash.in)} icon={ArrowDownLeft} tone="pos" href="/payments" info="Sum of money-in payments. Sales value is not cash until it is received." />
-          <KpiCard label="Cash paid" value={formatMoney(k.cash.out)} icon={ArrowUpRight} tone="neg" href="/payments" sub={`Net ${formatMoney(k.cash.net, 'TZS', { signed: true })}`} />
+          <KpiCard label="Money received" value={formatMoney(k.cash.in)} icon={ArrowDownLeft} tone="pos" href="/payments" info="All payments you got. A sale only counts here once the customer actually pays." />
+          <KpiCard label="Money paid out" value={formatMoney(k.cash.out)} icon={ArrowUpRight} tone="neg" href="/payments" sub={`Difference ${formatMoney(k.cash.net, 'TZS', { signed: true })}`} />
           <KpiCard
-            label="Outstanding from customers"
+            label="Customers still owe you"
             value={formatMoney(k.cash.customerOutstanding)}
             icon={Wallet}
             href="/buyers"
-            info="Completed sales value − customer payments received. As of today."
+            info="Money customers have not paid yet for cars they bought. As of today."
           />
           <KpiCard
-            label="Outstanding to suppliers"
+            label="You still owe suppliers"
             value={formatMoney(k.cash.supplierOutstanding)}
             href="/suppliers"
-            info="Purchases + vehicle expenses + container freight not yet covered by linked payments. Negative = paid in advance. As of today."
+            info="Money you have not paid yet for cars, shipping and repairs. A minus number means you paid in advance. As of today."
           />
         </div>
       </section>
 
       {/* Widgets */}
       <section className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <Panel title="Customers owing" bodyClassName="p-0" aside={<Link href="/sales" className="text-xs text-muted-foreground hover:text-foreground">Sales</Link>}>
+        <Panel title="Customers who owe you" bodyClassName="p-0" aside={<Link href="/sales" className="text-xs text-muted-foreground hover:text-foreground">Sales</Link>}>
           {d.outstandingSales.length ? (
             <ul className="divide-y">
               {d.outstandingSales.map(s => (
@@ -282,10 +282,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
               ))}
             </ul>
           ) : (
-            <EmptyState icon={CircleCheck} title="Nothing outstanding" description="All completed sales are fully paid." className="py-8" />
+            <EmptyState icon={CircleCheck} title="Nobody owes you" description="All sold cars are fully paid." className="py-8" />
           )}
         </Panel>
-        <Panel title="Unpaid supplier balances" bodyClassName="p-0">
+        <Panel title="Suppliers you still owe" bodyClassName="p-0">
           {d.unpaidPayables.length ? (
             <ul className="divide-y">
               {d.unpaidPayables.map(p => (
@@ -301,10 +301,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
               ))}
             </ul>
           ) : (
-            <EmptyState icon={CircleCheck} title="No unpaid balances" description="Link payments to purchases, expenses and freight to track this." className="py-8" />
+            <EmptyState icon={CircleCheck} title="Nothing to pay" description="When you record a payment, pick what it was for so it shows here." className="py-8" />
           )}
         </Panel>
-        <Panel title="General expenses by category" description={range.label}>
+        <Panel title="Office & running costs" description={range.label}>
           <SimpleBars data={d.generalByCat} />
         </Panel>
         <Panel title="Recent payments" bodyClassName="p-0" aside={<Link href="/payments" className="text-xs text-muted-foreground hover:text-foreground">All</Link>}>
@@ -330,7 +330,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
             <EmptyState icon={Wallet} title="No payments yet" className="py-8" action={<OpenFormButton kind="payment" label="Record payment" variant="outline" />} />
           )}
         </Panel>
-        <Panel title="Reservations" bodyClassName="p-0">
+        <Panel title="Reserved cars" bodyClassName="p-0">
           {d.reservations.length ? (
             <ul className="divide-y">
               {d.reservations.map(r => (
@@ -342,16 +342,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
                         {r.buyer_name ?? 'No buyer'} · since {formatDate(r.sale_date)}
                       </div>
                     </div>
-                    <span className="num text-xs text-muted-foreground">Deposit {formatMoney(r.received_tzs)}</span>
+                    <span className="num text-xs text-muted-foreground">Paid so far {formatMoney(r.received_tzs)}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <EmptyState title="No reserved vehicles" className="py-8" />
+            <EmptyState title="No reserved cars" className="py-8" />
           )}
         </Panel>
-        <Panel title="Recent status changes" bodyClassName="p-0">
+        <Panel title="Latest car updates" bodyClassName="p-0">
           {d.recentStatus.length ? (
             <ul className="divide-y">
               {d.recentStatus.map((h, i) => (
@@ -384,7 +384,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
               ))}
             </ul>
           ) : (
-            <EmptyState title="No vehicles yet" className="py-8" />
+            <EmptyState title="No cars yet" className="py-8" />
           )}
         </Panel>
       </section>

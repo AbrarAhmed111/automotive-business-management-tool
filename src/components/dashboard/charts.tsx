@@ -54,7 +54,7 @@ function TooltipBox({
   )
 }
 
-const noData = <EmptyState icon={BarChart3} title="No data yet" description="This chart fills in as you record transactions." className="py-10" />
+const noData = <EmptyState icon={BarChart3} title="No data yet" description="This fills in as you add sales, costs and payments." className="py-10" />
 
 export function CostBreakdownChart({ data }: { data: { name: string; amount: string }[] }) {
   const rows = data.map(d => ({ name: d.name, amount: Number(d.amount) })).filter(d => d.amount > 0)
@@ -75,7 +75,7 @@ export function CostBreakdownChart({ data }: { data: { name: string; amount: str
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
           <div>
-            <div className="text-[10px] text-muted-foreground">Landed cost</div>
+            <div className="text-[10px] text-muted-foreground">Total cost</div>
             <div className="num text-sm font-semibold">{formatCompact(total, 'TZS')}</div>
           </div>
         </div>
@@ -105,11 +105,11 @@ export function MonthlyChart({
   const rows = data.map(d => ({
     month: d.month,
     Sales: Number(d.sales),
-    'Vehicle costs': Number(d.vehicle_costs),
-    'General expenses': Number(d.general),
+    'Car costs': Number(d.vehicle_costs),
+    'Office costs': Number(d.general),
     Profit: Number(d.profit),
   }))
-  if (!rows.some(r => r.Sales || r['Vehicle costs'] || r['General expenses'])) return noData
+  if (!rows.some(r => r.Sales || r['Car costs'] || r['Office costs'])) return noData
   const lf = (m: string) => format(parseISO(`${m}-01`), 'MMM yyyy')
   return (
     <div className="h-[280px]">
@@ -121,8 +121,8 @@ export function MonthlyChart({
           <Tooltip content={<TooltipBox labelFormat={lf} />} cursor={{ fill: 'var(--muted)', opacity: 0.5 }} />
           <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
           <Bar dataKey="Sales" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-          <Bar dataKey="Vehicle costs" fill="var(--chart-3)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-          <Bar dataKey="General expenses" fill="var(--chart-7)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+          <Bar dataKey="Car costs" fill="var(--chart-3)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+          <Bar dataKey="Office costs" fill="var(--chart-7)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
           <Line dataKey="Profit" stroke="var(--positive)" strokeWidth={2} dot={{ r: 2.5 }} type="monotone" isAnimationActive={false} />
         </ComposedChart>
       </ResponsiveContainer>
@@ -132,10 +132,10 @@ export function MonthlyChart({
 
 export function SalesVsCostChart({ landedSold, sales, profit, stock }: { landedSold: number; sales: number; profit: number; stock: number }) {
   const rows = [
-    { name: 'Landed cost of sold', value: landedSold, color: 'var(--chart-3)' },
+    { name: 'Cost of cars sold', value: landedSold, color: 'var(--chart-3)' },
     { name: 'Total sales', value: sales, color: 'var(--chart-1)' },
-    { name: 'Profit / loss', value: profit, color: profit < 0 ? 'var(--negative)' : 'var(--positive)' },
-    { name: 'Unsold stock at cost', value: stock, color: 'var(--chart-7)' },
+    { name: 'Profit', value: profit, color: profit < 0 ? 'var(--negative)' : 'var(--positive)' },
+    { name: 'Unsold cars (cost)', value: stock, color: 'var(--chart-7)' },
   ]
   if (!rows.some(r => r.value)) return noData
   return (
@@ -159,10 +159,10 @@ export function SalesVsCostChart({ landedSold, sales, profit, stock }: { landedS
 
 export function JpyFundingChart({ received, charges, spent, remaining }: { received: number; charges: number; spent: number; remaining: number }) {
   const rows = [
-    { name: 'JPY received', value: received, color: 'var(--chart-2)' },
-    { name: 'Conversion charges', value: charges, color: 'var(--chart-4)' },
-    { name: 'JPY spent', value: spent, color: 'var(--chart-3)' },
-    { name: 'Remaining', value: remaining, color: remaining < 0 ? 'var(--negative)' : 'var(--positive)' },
+    { name: 'Received', value: received, color: 'var(--chart-2)' },
+    { name: 'Fees', value: charges, color: 'var(--chart-4)' },
+    { name: 'Spent', value: spent, color: 'var(--chart-3)' },
+    { name: 'Left', value: remaining, color: remaining < 0 ? 'var(--negative)' : 'var(--positive)' },
   ]
   if (!rows.some(r => r.value)) return noData
   return (
