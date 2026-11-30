@@ -137,7 +137,7 @@ function VehicleForm({ options, record, defaults, onDone }: Props) {
   const container = options.containers.find(c => c.id === containerId)
   return (
     <FormShell ctl={ctl} onCancel={() => onDone()}>
-      <FormSection title="Vehicle">
+      <FormSection title="Car">
         <Grid>
           <TextField form={form} name="make" label="Make" required placeholder="TOYOTA" autoCapitalize="characters" />
           <TextField form={form} name="model" label="Model" required placeholder="VELLFIRE" />
@@ -164,7 +164,7 @@ function VehicleForm({ options, record, defaults, onDone }: Props) {
           />
         </Grid>
       </FormSection>
-      <FormSection title="Logistics & status">
+      <FormSection title="Shipping & status">
         <Grid>
           <SelectField form={form} name="source" label="Source" options={opts(options.vehicleSources)} required />
           <DateField form={form} name="purchase_date" label="Purchase date" />
@@ -183,15 +183,15 @@ function VehicleForm({ options, record, defaults, onDone }: Props) {
             label="Container"
             allowNone
             options={containerOptions(options)}
-            hint="Freight is split across the vehicles in a container."
+            hint="Shipping cost is shared between the cars in a container."
           />
           <NumberField
             form={form}
             name="freight_share_pct"
-            label="Freight share % (optional)"
+            label="Shipping share % (optional)"
             placeholder="Equal split"
             disabled={!containerId}
-            hint={container ? `Blank = equal share of the remainder (${container.vehicle_count} vehicles linked)` : 'Select a container first'}
+            hint={container ? `Leave blank to share equally (${container.vehicle_count} cars in this container)` : 'Select a container first'}
           />
         </Grid>
       </FormSection>
@@ -201,9 +201,9 @@ function VehicleForm({ options, record, defaults, onDone }: Props) {
             form={form}
             name="expected_price_tzs"
             label="Expected selling price (TZS)"
-            hint="Used only for the expected-profit estimate."
+            hint="Used only to guess the expected profit."
           />
-          <TextField form={form} name="code" label="Vehicle ID" placeholder="Auto (VEH-0001)" hint={record ? undefined : 'Leave blank to generate'} />
+          <TextField form={form} name="code" label="Car ID" placeholder="Auto (VEH-0001)" hint={record ? undefined : 'Leave blank to generate'} />
         </Grid>
         <TextareaField form={form} name="notes" label="Notes" />
       </FormSection>
@@ -240,13 +240,13 @@ function VehiclePicker({
         <input
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder="Filter vehicles…"
+          placeholder="Find a car…"
           className="h-9 flex-1 bg-transparent text-sm outline-none"
         />
         <span className="num text-xs text-muted-foreground">{value.length} selected</span>
       </div>
       <div className="scrollbar-thin max-h-56 overflow-y-auto p-1">
-        {shown.length === 0 && <p className="px-2 py-3 text-xs text-muted-foreground">No unassigned vehicles.</p>}
+        {shown.length === 0 && <p className="px-2 py-3 text-xs text-muted-foreground">No free cars to add.</p>}
         {shown.map(v => {
           const on = value.includes(v.id)
           return (
@@ -328,9 +328,9 @@ function ContainerForm({ options, record, defaults, onDone }: Props) {
         </Grid>
       </FormSection>
       <FormSection
-        title="Total freight"
+        title="Total shipping cost"
         tone="money"
-        description="Enter the container's total freight once here — never again as a vehicle expense."
+        description="Enter the container's full shipping cost once here. Do not add it again as a car cost."
       >
         <MoneyRateFields
           form={form}
@@ -341,7 +341,7 @@ function ContainerForm({ options, record, defaults, onDone }: Props) {
           required={false}
         />
       </FormSection>
-      <FormSection title="Vehicles in this container">
+      <FormSection title="Cars in this container">
         <VehiclePicker options={options} value={vehicleIds} onChange={setVehicleIds} containerId={record?.id ?? null} />
         {each && (
           <p className="num text-xs text-muted-foreground">
@@ -386,11 +386,11 @@ function PurchaseForm({ options, record, defaults, onDone }: Props) {
   const v = options.vehicles.find(x => x.id === vehicleId)
   return (
     <FormShell ctl={ctl} onCancel={() => onDone()}>
-      <FormSection title="Vehicle">
+      <FormSection title="Car">
         <ComboField
           form={form}
           name="vehicle_id"
-          label="Vehicle"
+          label="Car"
           required
           options={vehicleOptions(options)}
           placeholder="Search code, make, model, chassis…"
@@ -413,7 +413,7 @@ function PurchaseForm({ options, record, defaults, onDone }: Props) {
           <TextField form={form} name="seller_text" label="Auction / seller notes" placeholder="USS Tokyo lot 1234" />
         </Grid>
       </FormSection>
-      <FormSection title="Buying price" tone="money" description="Record the agreed price. Money actually paid is recorded under Payments.">
+      <FormSection title="Buying price" tone="money" description="Enter the agreed price. Record money you actually paid under Payments.">
         <MoneyRateFields form={form} amountLabel="Buying price" currencies={TRADE_CURRENCIES} defaultRates={options.defaultRates} />
       </FormSection>
       <Grid>
@@ -460,11 +460,11 @@ function ExpenseForm({ options, record, defaults, onDone }: Props) {
   const categories = options.categories.filter(c => c.type === scope)
   return (
     <FormShell ctl={ctl} onCancel={() => onDone()}>
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Expense type">
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Cost type">
         {(
           [
-            ['vehicle', 'Vehicle cost', 'Adds to landed cost'],
-            ['general', 'General business', 'Rent, salaries, overheads'],
+            ['vehicle', 'Car cost', 'Adds to landed cost'],
+            ['general', 'Office & running', 'Rent, salaries, overheads'],
           ] as const
         ).map(([val, label, hint]) => (
           <button
@@ -492,7 +492,7 @@ function ExpenseForm({ options, record, defaults, onDone }: Props) {
             <ComboField
               form={form}
               name="vehicle_id"
-              label="Vehicle"
+              label="Car"
               required
               options={vehicleOptions(options)}
               className="sm:col-span-2"
@@ -586,18 +586,18 @@ function InvestmentForm({ options, record, defaults, onDone }: Props) {
           <TextField form={form} name="exchange_company" label="Exchange company (text)" />
         </Grid>
       </FormSection>
-      <FormSection title="Amounts" tone="money" description="Enter the ACTUAL rate received. Old rows are never recalculated.">
+      <FormSection title="Amounts" tone="money" description="Enter the real rate you got. Old entries stay the same.">
         <Grid>
           <NumberField form={form} name="amount_pkr" label="Amount sent (PKR)" required />
-          <NumberField form={form} name="bank_charges_pkr" label="Bank transfer charges (PKR)" placeholder="0" />
-          <NumberField form={form} name="rate_jpy_per_pkr" label="Actual rate (JPY per 1 PKR)" required placeholder="e.g. 0.53" />
-          <NumberField form={form} name="conversion_charges_jpy" label="Conversion charges (JPY)" placeholder="0" />
+          <NumberField form={form} name="bank_charges_pkr" label="Bank fees (PKR)" placeholder="0" />
+          <NumberField form={form} name="rate_jpy_per_pkr" label="Yen received per 1 Rupee" required placeholder="e.g. 0.53" />
+          <NumberField form={form} name="conversion_charges_jpy" label="Exchange fees (JPY)" placeholder="0" />
         </Grid>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <ReadOnlyStat label="Net PKR converted" value={net ? formatMoney(net.toString(), 'PKR') : '—'} />
-          <ReadOnlyStat label="JPY received" value={jpy ? formatMoney(jpy.toString(), 'JPY') : '—'} />
-          <ReadOnlyStat label="Net JPY available" value={netJpy ? formatMoney(netJpy.toString(), 'JPY') : '—'} tone="pos" />
-          <ReadOnlyStat label="Total fees (PKR eq.)" value={formatMoney(fees.toString(), 'PKR')} />
+          <ReadOnlyStat label="Rupees after bank fees" value={net ? formatMoney(net.toString(), 'PKR') : '—'} />
+          <ReadOnlyStat label="Yen received" value={jpy ? formatMoney(jpy.toString(), 'JPY') : '—'} />
+          <ReadOnlyStat label="Yen after fees" value={netJpy ? formatMoney(netJpy.toString(), 'JPY') : '—'} tone="pos" />
+          <ReadOnlyStat label="All fees (in PKR)" value={formatMoney(fees.toString(), 'PKR')} />
         </div>
       </FormSection>
       <Grid>
@@ -651,11 +651,11 @@ function SaleForm({ options, record, defaults, onDone }: Props) {
 
   return (
     <FormShell ctl={ctl} onCancel={() => onDone()}>
-      <FormSection title="Vehicle & buyer">
+      <FormSection title="Car & customer">
         <ComboField
           form={form}
           name="vehicle_id"
-          label="Vehicle"
+          label="Car"
           required
           disabled={!!record}
           options={vehicleOptions(options, available)}
@@ -667,7 +667,7 @@ function SaleForm({ options, record, defaults, onDone }: Props) {
         />
         {newBuyer ? (
           <Grid>
-            <TextField form={form} name="new_buyer_name" label="New buyer name" required />
+            <TextField form={form} name="new_buyer_name" label="New customer name" required />
             <TextField form={form} name="new_buyer_phone" label="Phone" type="tel" />
             <button
               type="button"
@@ -681,7 +681,7 @@ function SaleForm({ options, record, defaults, onDone }: Props) {
           <ComboField
             form={form}
             name="buyer_id"
-            label="Buyer"
+            label="Customer"
             allowNone
             options={options.buyers.map(b => ({ value: b.id, label: b.full_name, hint: b.phone ?? b.code }))}
             footer={
@@ -723,14 +723,14 @@ function SaleForm({ options, record, defaults, onDone }: Props) {
         <MoneyRateFields form={form} amountName="price" amountLabel="Selling price" currencies={TRADE_CURRENCIES} defaultRates={options.defaultRates} />
         <Grid>
           <NumberField form={form} name="discount_tzs" label="Discount (TZS)" placeholder="0" />
-          <NumberField form={form} name="selling_expenses_tzs" label="Selling expenses (TZS)" placeholder="0" hint="Commission, handover costs…" />
+          <NumberField form={form} name="selling_expenses_tzs" label="Selling costs (TZS)" placeholder="0" hint="Commission, handover costs…" />
         </Grid>
         {v && (
           <div className="grid grid-cols-3 gap-2">
-            <ReadOnlyStat label="Landed cost" value={formatMoney(v.landed_cost_tzs, 'TZS')} />
-            <ReadOnlyStat label="Net sale" value={net ? formatMoney(net.toString(), 'TZS') : '—'} />
+            <ReadOnlyStat label="Total cost" value={formatMoney(v.landed_cost_tzs, 'TZS')} />
+            <ReadOnlyStat label="Final sale" value={net ? formatMoney(net.toString(), 'TZS') : '—'} />
             <ReadOnlyStat
-              label={status === 'completed' ? 'Profit / loss' : 'Profit if completed'}
+              label={status === 'completed' ? 'Profit' : 'Profit if completed'}
               value={profit ? `${formatMoney(profit.toString(), 'TZS')}${margin ? ` · ${margin.toFixed(1)}%` : ''}` : '—'}
               tone={profit ? (profit.isNegative() ? 'neg' : 'pos') : undefined}
             />
@@ -823,7 +823,7 @@ function PaymentForm({ options, record, defaults, onDone }: Props) {
         return options.sales.map(x => ({
           value: x.id,
           label: `${x.code} · ${x.vehicle_code} ${x.vehicle_name}`,
-          hint: `${x.buyer_name ?? 'No buyer'} · balance ${formatMoney(x.balance_tzs, 'TZS')}`,
+          hint: `${x.buyer_name ?? 'No customer'} · balance ${formatMoney(x.balance_tzs, 'TZS')}`,
           currency: 'TZS',
           remaining: toDecimal(x.balance_tzs)?.gt(0) ? toDecimal(x.balance_tzs)!.toString() : undefined,
         }))
@@ -835,9 +835,9 @@ function PaymentForm({ options, record, defaults, onDone }: Props) {
   const related = relatedOptions.find(o => o.value === relatedId)
   const relatedLabel: Record<string, string> = {
     vehicle_purchase: 'Purchase being paid',
-    container_freight: 'Container freight being paid',
-    vehicle_expense: 'Vehicle expense being paid',
-    general_expense: 'Business expense being paid',
+    container_freight: 'Container shipping being paid',
+    vehicle_expense: 'Car cost being paid',
+    general_expense: 'Office cost being paid',
     customer_sale: 'Sale this payment is for',
   }
 
@@ -865,7 +865,7 @@ function PaymentForm({ options, record, defaults, onDone }: Props) {
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Direction">
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Money in / out">
           {(
             [
               ['out', 'Money out', 'Paid by the business'],
@@ -894,7 +894,7 @@ function PaymentForm({ options, record, defaults, onDone }: Props) {
           <ComboField
             form={form}
             name="related_id"
-            label={relatedLabel[type] ?? 'Related record'}
+            label={relatedLabel[type] ?? 'What this payment is for'}
             allowNone
             options={relatedOptions}
             hint={
@@ -908,7 +908,7 @@ function PaymentForm({ options, record, defaults, onDone }: Props) {
                         form.setValue('amount', related.remaining!, { shouldValidate: true })
                       }}
                     >
-                      Fill remaining balance: {formatMoney(related.remaining, related.currency ?? 'TZS')}
+                      Fill amount still owed: {formatMoney(related.remaining, related.currency ?? 'TZS')}
                     </button>
                   )
                 : 'Linking a payment updates the paid / unpaid status of that record.'
@@ -937,7 +937,7 @@ function PaymentForm({ options, record, defaults, onDone }: Props) {
           <TextField form={form} name="counterparty" label={direction === 'in' ? 'Received from' : 'Paid to'} />
           <TextField form={form} name="reference" label="Bank / receipt reference" />
           {!typeInfo?.related && (
-            <ComboField form={form} name="vehicle_id" label="Vehicle (optional)" allowNone options={vehicleOptions(options)} />
+            <ComboField form={form} name="vehicle_id" label="Car (optional)" allowNone options={vehicleOptions(options)} />
           )}
           <TextField form={form} name="code" label="Payment reference" placeholder="Auto (PAY-0001)" />
         </Grid>
@@ -975,7 +975,7 @@ function BuyerForm({ record, defaults, onDone }: Props) {
         <TextField form={form} name="phone" label="Phone" type="tel" />
         <TextField form={form} name="email" label="Email" type="email" />
         <TextField form={form} name="location" label="Location" />
-        <TextField form={form} name="code" label="Buyer code" placeholder="Auto (BUY-0001)" />
+        <TextField form={form} name="code" label="Customer code" placeholder="Auto (BUY-0001)" />
       </Grid>
       <TextareaField form={form} name="notes" label="Private notes" />
     </FormShell>
@@ -1034,22 +1034,22 @@ export const ENTITY_FORMS: Record<
   string,
   { title: string; description: string; Component: (p: Props) => React.ReactNode }
 > = {
-  vehicle: { title: 'Vehicle', description: 'One record per vehicle. Costs and sales link to it.', Component: VehicleForm },
+  vehicle: { title: 'Car', description: 'Add each car once. Its costs and sale are linked to it.', Component: VehicleForm },
   container: {
     title: 'Container',
-    description: 'Freight is entered once and split across the vehicles inside.',
+    description: 'Enter the shipping cost once. It is shared between the cars inside.',
     Component: ContainerForm,
   },
-  purchase: { title: 'Purchase', description: 'The agreed buying price with the actual exchange rate.', Component: PurchaseForm },
-  expense: { title: 'Expense', description: 'A vehicle cost or a general business overhead.', Component: ExpenseForm },
+  purchase: { title: 'Purchase', description: 'The agreed buying price and the real exchange rate.', Component: PurchaseForm },
+  expense: { title: 'Expense', description: 'A cost for one car, or an office / running cost.', Component: ExpenseForm },
   investment: {
-    title: 'Investment',
-    description: 'Capital sent in PKR and converted to JPY. Not a vehicle cost.',
+    title: 'Money sent',
+    description: 'Rupees sent to Japan and changed to Yen. Not a car cost.',
     Component: InvestmentForm,
   },
-  sale: { title: 'Sale', description: 'Completing a sale marks the vehicle Sold automatically.', Component: SaleForm },
-  payment: { title: 'Payment', description: 'Actual money in or out. Payments settle records — they never add cost.', Component: PaymentForm },
-  buyer: { title: 'Buyer', description: 'People and companies who buy vehicles.', Component: BuyerForm },
+  sale: { title: 'Sale', description: 'When the sale is completed, the car is marked Sold automatically.', Component: SaleForm },
+  payment: { title: 'Payment', description: 'Money you really paid or received. It clears what is owed, and is not added to cost.', Component: PaymentForm },
+  buyer: { title: 'Customer', description: 'People and companies who buy cars from you.', Component: BuyerForm },
   supplier: { title: 'Supplier', description: 'Auctions, exporters, shipping, clearing agents, garages…', Component: SupplierForm },
 }
 

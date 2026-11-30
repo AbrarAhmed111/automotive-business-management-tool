@@ -391,7 +391,7 @@ export function MoneyRateFields({
           </Field>
         ) : (
           <Field
-            label={`Rate (TZS per 1 ${currency || '—'})`}
+            label={`Exchange rate (TZS for 1 ${currency || '—'})`}
             htmlFor={`f-${rateName}`}
             error={rateError}
             required
@@ -453,7 +453,7 @@ export function ConversionPreview({
           <span>{rate} TZS/{currency}</span>
           <span>=</span>
           <span className="font-semibold text-foreground">{formatMoney(tzs, 'TZS')}</span>
-          <span className="ml-auto hidden text-[11px] sm:inline">Stored at this rate · never recalculated</span>
+          <span className="ml-auto hidden text-[11px] sm:inline">Saved at this rate · will not change later</span>
         </>
       ) : (
         <span>Enter the rate to see the TZS value</span>

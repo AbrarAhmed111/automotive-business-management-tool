@@ -109,7 +109,7 @@ export function BusinessSettingsForm({
             </SelectContent>
           </Select>
         </Field>
-        <NumberField form={form} name="long_in_stock_days" label="Flag vehicles in stock longer than (days)" />
+        <NumberField form={form} name="long_in_stock_days" label="Warn me when a car is not sold after (days)" />
       </Grid>
       <div>
         <h4 className="mb-1 text-sm font-medium">Default exchange rates</h4>
@@ -118,9 +118,9 @@ export function BusinessSettingsForm({
           changing these never changes existing records. These are not live market rates.
         </p>
         <Grid cols={3}>
-          <NumberField form={form} name="rate_JPY" label="TZS per 1 JPY" placeholder="e.g. 17.5" />
+          <NumberField form={form} name="rate_JPY" label="TZS for 1 Yen" placeholder="e.g. 17.5" />
           <NumberField form={form} name="rate_USD" label="TZS per 1 USD" placeholder="e.g. 2600" />
-          <NumberField form={form} name="rate_PKR_JPY" label="JPY per 1 PKR" placeholder="e.g. 0.53" />
+          <NumberField form={form} name="rate_PKR_JPY" label="Yen for 1 Rupee" placeholder="e.g. 0.53" />
         </Grid>
       </div>
       <div className="flex items-center justify-end gap-3">
@@ -206,7 +206,7 @@ export function StatusesEditor({ statuses }: { statuses: Status[] }) {
               <span className="text-sm font-medium">{s.name}</span>
               {s.is_in_transit && <Pill color="sky">In transit</Pill>}
               {s.is_system && <Pill color="stone">Built-in</Pill>}
-              <span className="num ml-auto text-xs text-muted-foreground">{s.used} vehicles</span>
+              <span className="num ml-auto text-xs text-muted-foreground">{s.used} cars</span>
               <div className="flex">
                 <Button size="icon-xs" variant="ghost" disabled={i === 0 || pending} onClick={() => run(() => moveStatus(s.name, -1))} aria-label="Move up">
                   <ArrowUp />
@@ -334,8 +334,8 @@ export function CategoriesEditor({ categories }: { categories: Category[] }) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="vehicle">Vehicle cost</SelectItem>
-            <SelectItem value="general">General business</SelectItem>
+            <SelectItem value="vehicle">Car cost</SelectItem>
+            <SelectItem value="general">Office & running</SelectItem>
           </SelectContent>
         </Select>
         <Button type="submit" variant="outline" disabled={!newName.trim() || pending}>

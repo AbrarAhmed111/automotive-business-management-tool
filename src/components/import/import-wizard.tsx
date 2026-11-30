@@ -66,7 +66,7 @@ export function ImportWizard() {
           </span>
           <div className="flex-1">
             <h2 className="text-base font-semibold">Import complete — {total} records created</h2>
-            <p className="text-sm text-muted-foreground">Records that already existed were skipped, so running the import again is safe.</p>
+            <p className="text-sm text-muted-foreground">Entries already in the app were skipped, so uploading again is safe.</p>
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {Object.entries(summary).map(([k, s]) => (
                 <div key={k} className="rounded-lg border px-3 py-2">
@@ -122,7 +122,7 @@ export function ImportWizard() {
           </div>
         ) : (
           <div>
-            <p className="text-sm font-medium">Drop the tracker workbook here</p>
+            <p className="text-sm font-medium">Drop your Excel tracker file here</p>
             <p className="text-xs text-muted-foreground">Automotive_Business_Management_Tracker (.xlsx). Nothing is saved until you confirm.</p>
           </div>
         )}
@@ -152,7 +152,7 @@ export function ImportWizard() {
             </div>
             {preview.sample.vehicles.length > 0 && (
               <details className="mt-4 text-sm">
-                <summary className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground">Preview vehicles</summary>
+                <summary className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground">Preview cars</summary>
                 <ul className="mt-2 grid gap-1 sm:grid-cols-2">
                   {preview.sample.vehicles.map(v => (
                     <li key={v.code} className="flex gap-2 rounded-md bg-muted/50 px-2 py-1 text-xs">
