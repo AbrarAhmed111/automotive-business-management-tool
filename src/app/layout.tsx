@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
-import Script from 'next/script'
 import { Providers } from '@/components/providers'
 import { themeInitScript } from '@/lib/theme-script'
 import './globals.css'
@@ -24,10 +23,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+      <head>
+        {/* Blocking on purpose: sets the saved theme before the first paint, so there is no flash.
+            Rendered by this server layout (never re-rendered on the client). */}
+        <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-dvh" suppressHydrationWarning>
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeInitScript}
-        </Script>
         <Providers>{children}</Providers>
       </body>
     </html>
