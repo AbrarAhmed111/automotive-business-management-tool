@@ -21,11 +21,11 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; badge?: '
 export type NavGroup = { label: string; items: NavItem[] }
 
 export const NAV: NavGroup[] = [
-  { label: 'Overview', items: [{ href: '/', label: 'Dashboard', icon: LayoutDashboard }] },
+  { label: 'Home', items: [{ href: '/', label: 'Dashboard', icon: LayoutDashboard }] },
   {
-    label: 'Inventory',
+    label: 'Cars',
     items: [
-      { href: '/vehicles', label: 'Vehicles', icon: CarFront },
+      { href: '/vehicles', label: 'All cars', icon: CarFront },
       { href: '/containers', label: 'Containers', icon: Container },
       { href: '/purchases', label: 'Purchases', icon: ShoppingCart },
     ],
@@ -34,7 +34,7 @@ export const NAV: NavGroup[] = [
     label: 'Money',
     items: [
       { href: '/expenses', label: 'Expenses', icon: Receipt },
-      { href: '/investments', label: 'Investment & JPY', icon: ArrowLeftRight },
+      { href: '/investments', label: 'Money sent (Yen)', icon: ArrowLeftRight },
       { href: '/sales', label: 'Sales', icon: BadgeDollarSign },
       { href: '/payments', label: 'Payments', icon: Wallet },
     ],
@@ -42,23 +42,23 @@ export const NAV: NavGroup[] = [
   {
     label: 'People',
     items: [
-      { href: '/buyers', label: 'Buyers', icon: Users },
+      { href: '/buyers', label: 'Customers', icon: Users },
       { href: '/suppliers', label: 'Suppliers', icon: Truck },
     ],
   },
   {
-    label: 'Insights',
+    label: 'Check & reports',
     items: [
-      { href: '/needs-attention', label: 'Needs attention', icon: TriangleAlert, badge: 'attention' },
+      { href: '/needs-attention', label: 'Needs checking', icon: TriangleAlert, badge: 'attention' },
       { href: '/reports', label: 'Reports', icon: FileBarChart },
     ],
   },
   {
-    label: 'System',
+    label: 'Tools',
     items: [
-      { href: '/import', label: 'Import Excel', icon: Upload },
+      { href: '/import', label: 'Upload Excel', icon: Upload },
       { href: '/settings', label: 'Settings', icon: Settings },
-      { href: '/audit-log', label: 'Audit log', icon: History },
+      { href: '/audit-log', label: 'Change history', icon: History },
     ],
   },
 ]

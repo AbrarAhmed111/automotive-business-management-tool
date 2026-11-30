@@ -49,14 +49,14 @@ import { logout } from '@/lib/actions/auth'
 import type { SessionUser } from '@/lib/auth/session'
 
 export const QUICK_ADD: { kind: FormKind; label: string; icon: typeof CarFront; key?: string }[] = [
-  { kind: 'vehicle', label: 'Vehicle', icon: CarFront, key: 'V' },
+  { kind: 'vehicle', label: 'Car', icon: CarFront, key: 'V' },
   { kind: 'container', label: 'Container', icon: Container },
   { kind: 'purchase', label: 'Purchase', icon: ShoppingCart },
   { kind: 'expense', label: 'Expense', icon: Receipt, key: 'E' },
-  { kind: 'investment', label: 'Investment (PKR → JPY)', icon: ArrowLeftRight },
+  { kind: 'investment', label: 'Money sent (Rupees → Yen)', icon: ArrowLeftRight },
   { kind: 'sale', label: 'Sale', icon: BadgeDollarSign },
   { kind: 'payment', label: 'Payment', icon: Wallet, key: 'P' },
-  { kind: 'buyer', label: 'Buyer', icon: Users },
+  { kind: 'buyer', label: 'Customer', icon: Users },
   { kind: 'supplier', label: 'Supplier', icon: Truck },
 ]
 
@@ -95,7 +95,7 @@ function CommandMenu({ open, setOpen }: { open: boolean; setOpen: (v: boolean) =
   return (
     <CommandDialog open={open} onOpenChange={setOpen} title="Search" description="Search records or jump to a page">
       <Command loop>
-      <CommandInput placeholder="Search vehicles, chassis, containers, BL, buyers, payments…" value={term} onValueChange={setTerm} />
+      <CommandInput placeholder="Search cars, chassis, containers, customers, payments…" value={term} onValueChange={setTerm} />
       <CommandList className="max-h-[min(60vh,440px)]">
         <CommandEmpty>{pending ? 'Searching…' : 'No results.'}</CommandEmpty>
         {pending && term && (
@@ -193,7 +193,7 @@ export function Topbar({ user, leading }: { user: SessionUser; leading?: React.R
           className="hidden h-8 w-full max-w-md items-center gap-2 rounded-lg border bg-muted/40 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:flex"
         >
           <Search className="size-4" />
-          <span className="truncate">Search vehicles, chassis, containers, buyers…</span>
+          <span className="truncate">Search cars, chassis, containers, customers…</span>
           <kbd className="ml-auto rounded border bg-background px-1.5 font-mono text-[10px]">Ctrl K</kbd>
         </button>
       </div>
