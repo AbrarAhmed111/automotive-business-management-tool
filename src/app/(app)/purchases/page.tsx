@@ -11,7 +11,7 @@ export default async function Page() {
     <div className="page-in">
       <PageHeader
         title="Purchases"
-        description="Agreed buying prices with the actual exchange rate on the purchase date. Money paid is recorded under Payments."
+        description="The price agreed for each car, with the exchange rate on the day you bought it. Record the money you actually paid under Payments."
         actions={<OpenFormButton kind="purchase" label="Add purchase" />}
       />
       <PurchasesTable rows={rows} />

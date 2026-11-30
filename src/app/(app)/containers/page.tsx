@@ -11,7 +11,7 @@ export default async function Page() {
     <div className="page-in">
       <PageHeader
         title="Containers & shipments"
-        description="Each container's freight is entered once and split across its vehicles — equally, or by the share % you set."
+        description="Enter each container's shipping cost once. It is shared between the cars inside, equally or by the % you set."
         actions={<OpenFormButton kind="container" label="Add container" />}
       />
       <ContainersTable rows={rows} />

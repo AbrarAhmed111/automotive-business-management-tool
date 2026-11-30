@@ -55,7 +55,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
     <div className="page-in">
       <PageHeader
         title="Reports"
-        description="Filter, print or download any report. Figures use exactly the same definitions as the dashboard."
+        description="Pick a report to view, print or download. Numbers match the dashboard."
         actions={def.dated ? <DateRangeFilter preset={range.preset} from={range.from} to={range.to} /> : null}
       />
       <div className="grid gap-6 lg:grid-cols-[240px_1fr]">

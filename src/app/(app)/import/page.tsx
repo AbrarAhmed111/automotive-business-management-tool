@@ -1,14 +1,14 @@
 import { PageHeader } from '@/components/common'
 import { ImportWizard } from '@/components/import/import-wizard'
 
-export const metadata = { title: 'Import Excel' }
+export const metadata = { title: 'Upload Excel' }
 
 export default function ImportPage() {
   return (
     <div className="page-in mx-auto max-w-4xl">
       <PageHeader
-        title="Import from Excel"
-        description="Bring in the Automotive Business Management Tracker: vehicles, containers, purchases, expenses, investments, sales and payments. All totals are recalculated — formula columns in the workbook are ignored."
+        title="Upload from Excel"
+        description="Upload your old Excel tracker: cars, containers, purchases, costs, money sent, sales and payments. The app works out all totals itself, so totals in the Excel file are not used."
       />
       <ImportWizard />
       <div className="mt-8 grid gap-3 text-xs text-muted-foreground sm:grid-cols-3">

@@ -18,8 +18,8 @@ export const metadata = { title: 'Settings' }
 
 const NAV = [
   ['business', 'Business & rates'],
-  ['statuses', 'Vehicle statuses'],
-  ['categories', 'Expense categories'],
+  ['statuses', 'Car statuses'],
+  ['categories', 'Cost types'],
   ['lists', 'Dropdown lists'],
   ['security', 'Security'],
   ['backup', 'Backup & data'],
@@ -30,7 +30,7 @@ export default async function SettingsPage() {
   const local = env.authProvider === 'local'
   return (
     <div className="page-in">
-      <PageHeader title="Settings" description="Business details, default rates and the lists that feed every dropdown." />
+      <PageHeader title="Settings" description="Business details, usual exchange rates and the choices shown in drop-down lists." />
       <div className="grid gap-8 lg:grid-cols-[180px_1fr]">
         <nav className="no-print hidden lg:block" aria-label="Settings sections">
           <ul className="sticky top-20 space-y-0.5 text-sm">
@@ -50,19 +50,19 @@ export default async function SettingsPage() {
             </Panel>
           </section>
           <section id="statuses" className="scroll-mt-20">
-            <Panel title="Vehicle statuses" description="The order here is the order of the vehicle lifecycle. Reserved and Sold are set by sales.">
+            <Panel title="Car statuses" description="Put these in the order a car goes through them. Reserved and Sold are set by sales.">
               <StatusesEditor statuses={lists.statuses} />
             </Panel>
           </section>
           <section id="categories" className="scroll-mt-20">
-            <Panel title="Expense categories" description="Buying price and container freight are deliberately not categories — they come from Purchases and Containers.">
+            <Panel title="Cost types" description="Buying price and container shipping are not listed here. They come from Purchases and Containers.">
               <CategoriesEditor categories={lists.categories} />
             </Panel>
           </section>
           <section id="lists" className="scroll-mt-20">
             <Panel title="Dropdown lists" description="Hidden values stay on old records but are not offered for new ones.">
               <div className="grid gap-6 md:grid-cols-2">
-                <LookupEditor kind="vehicle_source" title="Vehicle sources" items={lists.vehicleSources} />
+                <LookupEditor kind="vehicle_source" title="Car sources" items={lists.vehicleSources} />
                 <LookupEditor kind="purchase_source" title="Purchase sources" items={lists.purchaseSources} />
                 <LookupEditor kind="payment_method" title="Payment methods" items={lists.paymentMethods} />
                 <LookupEditor kind="supplier_type" title="Supplier types" items={lists.supplierTypes} />
@@ -96,9 +96,9 @@ export default async function SettingsPage() {
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <Upload className="size-4" /> Import from Excel
                   </div>
-                  <p className="text-xs text-muted-foreground">Bring in the original tracker. You see a preview before anything is saved.</p>
+                  <p className="text-xs text-muted-foreground">Upload your old Excel tracker. You can check everything before it is saved.</p>
                   <Button asChild size="sm" variant="outline">
-                    <Link href="/import">Open import</Link>
+                    <Link href="/import">Open upload</Link>
                   </Button>
                 </div>
                 <div className="space-y-1.5 rounded-lg border p-4 md:col-span-2">
@@ -112,7 +112,7 @@ export default async function SettingsPage() {
                   </p>
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <ShieldCheck className="size-3.5" /> Sign-in: {local ? 'built-in owner account' : 'Supabase Auth'} · Files:{' '}
-                    {env.authProvider === 'supabase' && env.supabaseServiceKey ? 'private Supabase Storage bucket' : 'private local folder'}
+                    {env.authProvider === 'supabase' ? 'private Supabase Storage bucket' : 'private local folder'}
                   </p>
                 </div>
               </div>

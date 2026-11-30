@@ -7,7 +7,7 @@ import { formatMoney, sumDecimal, toDecimal } from '@/lib/format'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Coins } from 'lucide-react'
 
-export const metadata = { title: 'Investment & JPY' }
+export const metadata = { title: 'Money sent (Yen)' }
 
 export default async function InvestmentsPage() {
   const [rows, ledger] = await Promise.all([listInvestments(), jpyLedger()])
@@ -17,17 +17,17 @@ export default async function InvestmentsPage() {
   return (
     <div className="page-in">
       <PageHeader
-        title="Investment & currency exchange"
-        description="Capital sent from Pakistan (PKR) and converted to JPY. This is capital movement — it never appears in vehicle costs."
-        actions={<OpenFormButton kind="investment" label="Record investment" />}
+        title="Money sent to Japan"
+        description="Money sent from Pakistan in Rupees and changed to Yen to buy cars. This is your own money moving, so it is not counted as a car cost."
+        actions={<OpenFormButton kind="investment" label="Record money sent" />}
       />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <KpiCard label="Total sent" value={formatMoney(sumDecimal(rows.map(r => r.amount_pkr)), 'PKR')} sub={`${rows.length} transfers`} />
-        <KpiCard label="Net PKR converted" value={formatMoney(sumDecimal(rows.map(r => r.net_pkr)), 'PKR')} />
-        <KpiCard label="Net JPY available" value={formatMoney(netJpy, 'JPY')} />
-        <KpiCard label="JPY spent" value={formatMoney(spent, 'JPY')} sub="Money-out payments in JPY" />
+        <KpiCard label="Rupees after bank fees" value={formatMoney(sumDecimal(rows.map(r => r.net_pkr)), 'PKR')} />
+        <KpiCard label="Yen after fees" value={formatMoney(netJpy, 'JPY')} />
+        <KpiCard label="Yen spent" value={formatMoney(spent, 'JPY')} sub="Payments made in Yen" />
         <KpiCard
-          label="Remaining JPY"
+          label="Yen left"
           value={formatMoney(remaining, 'JPY')}
           tone={Number(remaining) < 0 ? 'neg' : 'pos'}
           icon={Coins}
@@ -37,7 +37,7 @@ export default async function InvestmentsPage() {
       <Tabs defaultValue="transfers">
         <TabsList className="mb-3">
           <TabsTrigger value="transfers">Transfers</TabsTrigger>
-          <TabsTrigger value="ledger">JPY wallet ledger</TabsTrigger>
+          <TabsTrigger value="ledger">Yen wallet history</TabsTrigger>
         </TabsList>
         <TabsContent value="transfers">
           <InvestmentsTable rows={rows} />

@@ -11,7 +11,7 @@ export default async function Page() {
     <div className="page-in">
       <PageHeader
         title="Payments"
-        description="Every actual money movement. Payments settle purchases, freight, expenses and sales — they are never added to cost."
+        description="Every time money is really paid or received. A payment clears what you owe (or what is owed to you). It is not added to cost again."
         actions={<OpenFormButton kind="payment" label="Record payment" />}
       />
       <PaymentsTable rows={rows} />

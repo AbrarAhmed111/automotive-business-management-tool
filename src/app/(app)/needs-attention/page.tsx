@@ -6,7 +6,7 @@ import { Panel } from '@/components/dashboard/kpi'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-export const metadata = { title: 'Needs attention' }
+export const metadata = { title: 'Needs checking' }
 
 const HREF: Record<string, (id: string, code: string) => string> = {
   vehicle: id => `/vehicles/${id}`,
@@ -18,11 +18,11 @@ const HREF: Record<string, (id: string, code: string) => string> = {
   payment: (_, code) => `/payments?q=${encodeURIComponent(code)}`,
 }
 const LABEL: Record<string, string> = {
-  vehicle: 'Vehicles',
+  vehicle: 'Cars',
   container: 'Containers',
   purchase: 'Purchases',
   expense: 'Expenses',
-  investment: 'Investments',
+  investment: 'Money sent',
   sale: 'Sales',
   payment: 'Payments',
 }
@@ -48,16 +48,16 @@ export default async function NeedsAttentionPage() {
   return (
     <div className="page-in">
       <PageHeader
-        title="Needs attention"
-        description="Automatic data checks — the same idea as the Excel “Row Check” columns. Errors affect totals; fix them first."
+        title="Needs checking"
+        description="The app checks your entries for mistakes. Items under “Must fix” make totals wrong, so fix those first."
       />
       <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <div className="rounded-xl border bg-card p-4">
-          <div className="text-xs text-muted-foreground">Errors</div>
+          <div className="text-xs text-muted-foreground">Must fix</div>
           <div className={cn('num mt-1 text-2xl font-semibold', errors && 'text-negative')}>{errors}</div>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <div className="text-xs text-muted-foreground">Warnings</div>
+          <div className="text-xs text-muted-foreground">Please check</div>
           <div className={cn('num mt-1 text-2xl font-semibold', warnings && 'text-warning')}>{warnings}</div>
         </div>
         <div className="rounded-xl border bg-card p-4">
@@ -65,17 +65,17 @@ export default async function NeedsAttentionPage() {
           <div className="num mt-1 text-2xl font-semibold">{infos}</div>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <div className="text-xs text-muted-foreground">Costs not linked to a vehicle</div>
+          <div className="text-xs text-muted-foreground">Costs not linked to any car</div>
           <div className={cn('num mt-1 text-2xl font-semibold', Math.abs(unlinked) >= 1 ? 'text-negative' : 'text-positive')}>
             {formatMoney(unlinked)}
           </div>
-          <div className="text-[11px] text-muted-foreground">Should be 0 — e.g. freight on a container with no vehicles</div>
+          <div className="text-[11px] text-muted-foreground">Should be 0. Example: shipping on a container with no cars in it</div>
         </div>
       </div>
 
       {rows.length === 0 ? (
         <div className="rounded-xl border bg-card">
-          <EmptyState icon={CircleCheck} title="Everything checks out" description="No missing rates, unallocated freight, duplicate IDs or unlinked records." />
+          <EmptyState icon={CircleCheck} title="Everything checks out" description="No missing exchange rates, unshared shipping costs, repeated IDs or loose entries." />
         </div>
       ) : (
         <div className="space-y-4">

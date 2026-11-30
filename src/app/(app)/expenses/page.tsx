@@ -16,19 +16,19 @@ export default async function ExpensesPage() {
     <div className="page-in">
       <PageHeader
         title="Expenses"
-        description="Vehicle costs add to that vehicle's landed cost. General business expenses (rent, salaries…) are kept separate and never allocated to vehicles."
+        description="Car costs are added to that car's total cost. Office and running costs (rent, salaries…) are kept separate and never added to any car."
         actions={
           <>
-            <OpenFormButton kind="expense" label="General expense" variant="outline" defaults={{ scope: 'general' }} />
-            <OpenFormButton kind="expense" label="Vehicle expense" defaults={{ scope: 'vehicle' }} />
+            <OpenFormButton kind="expense" label="Office cost" variant="outline" defaults={{ scope: 'general' }} />
+            <OpenFormButton kind="expense" label="Car cost" defaults={{ scope: 'vehicle' }} />
           </>
         }
       />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="Vehicle expenses" value={formatMoney(sumDecimal(vehicle.map(r => r.amount_tzs)))} sub={`${vehicle.length} entries`} />
-        <KpiCard label="General business expenses" value={formatMoney(sumDecimal(general.map(r => r.amount_tzs)))} sub={`${general.length} entries`} />
+        <KpiCard label="Car costs" value={formatMoney(sumDecimal(vehicle.map(r => r.amount_tzs)))} sub={`${vehicle.length} entries`} />
+        <KpiCard label="Office & running costs" value={formatMoney(sumDecimal(general.map(r => r.amount_tzs)))} sub={`${general.length} entries`} />
         <KpiCard label="Unpaid / partly paid" value={formatMoney(sumDecimal(unpaid.map(r => r.balance_tzs)))} sub={`${unpaid.length} entries`} />
-        <KpiCard label="All expenses" value={formatMoney(sumDecimal(rows.map(r => r.amount_tzs)))} />
+        <KpiCard label="All costs" value={formatMoney(sumDecimal(rows.map(r => r.amount_tzs)))} />
       </div>
       <ExpensesTable rows={rows} />
     </div>
