@@ -165,11 +165,71 @@ async function createPostgres(): Promise<Driver> {
   }
 }
 
+/** Parameters travel as text and are bound as quoted literals by app_sql (see migration). */
+function toParam(v: unknown): string | null {
+  if (v === null || v === undefined) return null
+  if (v instanceof Date) return v.toISOString()
+  if (Array.isArray(v)) {
+    const item = (x: unknown) =>
+      x === null || x === undefined ? 'NULL' : `"${String(x).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+    return `{${v.map(item).join(',')}}`
+  }
+  if (typeof v === 'object') return JSON.stringify(v)
+  return String(v)
+}
+
+/**
+ * Keep numbers exact: decimals (money, rates) stay strings, as with the Postgres drivers;
+ * whole numbers (counts, years, ids) become numbers.
+ */
+function parseRows<T>(text: string): T[] {
+  return JSON.parse(text, (_key, value, context?: { source?: string }) => {
+    if (typeof value !== 'number' || !context?.source) return value
+    const src = context.source
+    return /^-?\d+$/.test(src) && Number.isSafeInteger(value) ? value : src
+  }) as T[]
+}
+
+/**
+ * Supabase API driver: used when only the project URL and publishable key are configured.
+ * Each statement runs through the `app_sql` function as the signed-in owner (RLS applies).
+ * Statements in a "transaction" run one by one; each is atomic on its own.
+ */
+async function createSupabaseApi(): Promise<Driver> {
+  const { createSupabaseServerClient } = await import('@/lib/auth/supabase')
+  const run = async <T>(sql: string, params: unknown[] = []): Promise<T[]> => {
+    // set_config for audit attribution is done inside app_sql from the session itself.
+    if (/^\s*select\s+set_config\('app\.user_id'/i.test(sql)) return []
+    const supabase = await createSupabaseServerClient()
+    const { data, error } = await supabase.rpc('app_sql', { q: sql, p: params.map(toParam) })
+    if (error) {
+      const err = new Error(error.message) as Error & { code?: string; detail?: string; constraint?: string }
+      err.code = error.code
+      err.detail = error.details ?? undefined
+      const m = /constraint "([^"]+)"/.exec(error.message)
+      if (m) err.constraint = m[1]
+      throw err
+    }
+    return parseRows<T>(data as string)
+  }
+  const q: Queryable = { query: run }
+  return {
+    query: run,
+    async exec() {
+      throw new Error('Schema changes are applied in the Supabase SQL Editor (supabase/setup.sql).')
+    },
+    async transaction<T>(fn: (q: Queryable) => Promise<T>) {
+      return fn(q)
+    },
+  }
+}
+
 const g = globalThis as unknown as { __abdDb?: Promise<Driver> }
 
 export function getDb(): Promise<Driver> {
   if (!g.__abdDb) {
     g.__abdDb = (async () => {
+      if (!env.databaseUrl && env.authProvider === 'supabase') return createSupabaseApi()
       const driver = env.databaseUrl ? await createPostgres() : await createPglite()
       // Local database migrates itself. Hosted databases are migrated with
       // `npm run db:migrate` (or `supabase db push`), unless AUTO_MIGRATE=true.
