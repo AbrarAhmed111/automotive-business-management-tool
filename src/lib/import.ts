@@ -452,14 +452,18 @@ export async function applyImport(q: Queryable, p: Parsed): Promise<ImportSummar
     bump('Payments', true)
   }
 
-  // Keep code counters ahead of imported codes so new codes never collide.
+  // Keep code counters ahead of imported codes so new codes never collide. Only an optimisation:
+  // app_next_code() already skips codes that exist. Through the Supabase API the owner may not
+  // write counters directly (permission 42501), which is fine to skip.
   for (const [prefix, table] of [['VEH', 'vehicles'], ['CONT', 'containers'], ['PUR', 'vehicle_purchases'], ['EXP', 'expenses'], ['SAL', 'sales'], ['PAY', 'payments']] as const) {
     await q.query(
       `insert into code_counters (prefix, last_value)
        select $1, coalesce(max((regexp_match(code, '^' || $1 || '-(\\d+)$'))[1]::int), 0) from ${table}
        on conflict (prefix) do update set last_value = greatest(code_counters.last_value, excluded.last_value)`,
       [prefix],
-    )
+    ).catch((err: { code?: string }) => {
+      if (err?.code !== '42501') throw err
+    })
   }
   return sum
 }
