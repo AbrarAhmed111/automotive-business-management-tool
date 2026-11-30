@@ -56,7 +56,7 @@ export function VehicleStatusSelect({
         disabled={pending}
         onValueChange={v => {
           if ((v === STATUS.sold || v === STATUS.reserved) && !hasSale) {
-            toast.info('Record a sale to mark the vehicle Reserved or Sold — it keeps the sale and vehicle in sync.')
+            toast.info('To mark a car Reserved or Sold, record a sale. The car status then updates by itself.')
             return
           }
           const prev = value
@@ -73,7 +73,7 @@ export function VehicleStatusSelect({
           })
         }}
       >
-        <SelectTrigger className="w-[190px]" aria-label="Vehicle status">
+        <SelectTrigger className="w-[190px]" aria-label="Car status">
           {pending ? <Loader2 className="animate-spin" /> : null}
           <SelectValue />
         </SelectTrigger>
@@ -151,7 +151,7 @@ export function SaleStatusButtons({ id, status }: { id: string; status: string }
           onClick={() =>
             confirm({
               title: 'Complete this sale?',
-              description: 'The vehicle is marked Sold and the sale is counted in sales and profit.',
+              description: 'The car is marked Sold and the sale is added to sales and profit.',
               confirmLabel: 'Complete sale',
               onConfirm: () => setSaleStatus(id, 'completed'),
             })
@@ -179,7 +179,7 @@ export function SaleStatusButtons({ id, status }: { id: string; status: string }
             confirm({
               title: 'Cancel this sale?',
               description:
-                'The vehicle returns to its previous status. Payments already received stay on record — record a refund (customer sale, money out) if money is returned.',
+                'The car goes back to its previous status. Payments already received stay saved. If you give money back, record it as a refund.',
               destructive: true,
               confirmLabel: 'Cancel sale',
               onConfirm: () => setSaleStatus(id, 'cancelled'),
@@ -233,7 +233,7 @@ export function FreightSharesEditor({
   const dirty = vehicles.some(v => (v.freight_share_pct ? toDecimal(v.freight_share_pct)!.toString() : '') !== (shares[v.id] ?? ''))
   const over = manualPct.gt(100)
 
-  if (!vehicles.length) return <p className="py-6 text-center text-sm text-muted-foreground">No vehicles in this container yet. Edit the container to add them.</p>
+  if (!vehicles.length) return <p className="py-6 text-center text-sm text-muted-foreground">No cars in this container yet. Edit the container to add them.</p>
 
   return (
     <div className="space-y-3">
@@ -241,9 +241,9 @@ export function FreightSharesEditor({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/40 text-xs text-muted-foreground">
-              <th className="h-8 px-3 text-left font-medium">Vehicle</th>
+              <th className="h-8 px-3 text-left font-medium">Car</th>
               <th className="h-8 w-36 px-3 text-right font-medium">Share %</th>
-              <th className="h-8 px-3 text-right font-medium">Freight (TZS)</th>
+              <th className="h-8 px-3 text-right font-medium">Shipping (TZS)</th>
             </tr>
           </thead>
           <tbody>
@@ -266,7 +266,7 @@ export function FreightSharesEditor({
                       placeholder={others ? `${remainderPct.div(Math.max(others, 1)).toDecimalPlaces(2)} (equal)` : 'equal'}
                       onChange={e => setShares(s => ({ ...s, [v.id]: e.target.value.replace(/[^\d.]/g, '') }))}
                       className="num ml-auto h-7 w-28 text-right"
-                      aria-label={`Freight share for ${v.code}`}
+                      aria-label={`Shipping share for ${v.code}`}
                     />
                   </td>
                   <td className="num px-3 py-2 text-right">{p ? formatMoney(p.toString()) : '—'}</td>
@@ -292,7 +292,7 @@ export function FreightSharesEditor({
               Unallocated: <Money value={unallocated.toString()} />
             </span>
           ) : (
-            <span className="text-positive">Freight is fully allocated.</span>
+            <span className="text-positive">All shipping cost is shared between the cars.</span>
           )}
         </p>
         <Button
@@ -306,7 +306,7 @@ export function FreightSharesEditor({
               )
               if (!r.ok) toast.error(r.error)
               else {
-                toast.success('Freight shares saved')
+                toast.success('Shipping shares saved')
                 router.refresh()
               }
             })

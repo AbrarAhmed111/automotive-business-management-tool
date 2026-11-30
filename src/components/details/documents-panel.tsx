@@ -85,7 +85,7 @@ export function DocumentsPanel({ entityType, entityId, docs }: { entityType: str
   const remove = (d: Doc) =>
     confirm({
       title: `Remove ${d.file_name}?`,
-      description: 'The file is deleted permanently. This is recorded in the audit log.',
+      description: 'The file is deleted for good. This is noted in Change history.',
       destructive: true,
       confirmLabel: 'Remove file',
       onConfirm: () => deleteDocument(d.id),
@@ -206,7 +206,7 @@ export function DocumentsPanel({ entityType, entityId, docs }: { entityType: str
         </ul>
       )}
 
-      {!docs.length && <p className="text-center text-xs text-muted-foreground">No files yet — auction sheets, BL, invoices, receipts and photos go here.</p>}
+      {!docs.length && <p className="text-center text-xs text-muted-foreground">No files yet. Add auction sheets, bill of lading, invoices, receipts and photos here.</p>}
 
       <Dialog open={lightbox !== null} onOpenChange={o => !o && setLightbox(null)}>
         <DialogContent showCloseButton={false} className="max-w-[min(96vw,1100px)] border-0 bg-black p-0 sm:max-w-[min(96vw,1100px)]">
