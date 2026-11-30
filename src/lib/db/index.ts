@@ -224,9 +224,14 @@ async function createSupabaseApi(): Promise<Driver> {
   }
 }
 
-const g = globalThis as unknown as { __abdDb?: Promise<Driver> }
+const g = globalThis as unknown as { __abdDb?: Promise<Driver>; __abdDbMode?: string }
 
 export function getDb(): Promise<Driver> {
+  // The driver is kept across hot reloads; if the configuration changes (e.g. .env.local switched
+  // from local to Supabase while the dev server runs), start a new one instead of reusing the old.
+  const mode = `${env.authProvider}|${env.databaseUrl ? 'url' : 'none'}`
+  if (g.__abdDb && g.__abdDbMode !== mode) g.__abdDb = undefined
+  g.__abdDbMode = mode
   if (!g.__abdDb) {
     g.__abdDb = (async () => {
       if (!env.databaseUrl && env.authProvider === 'supabase') return createSupabaseApi()
