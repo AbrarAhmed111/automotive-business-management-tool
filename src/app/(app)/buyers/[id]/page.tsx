@@ -9,7 +9,7 @@ import { ArchiveButton } from '@/components/details/actions'
 import { OpenFormButton } from '@/components/open-form-button'
 import { formatDate, formatMoney, sumDecimal } from '@/lib/format'
 
-export const metadata = { title: 'Buyer' }
+export const metadata = { title: 'Customer' }
 
 export default async function BuyerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -36,7 +36,7 @@ export default async function BuyerPage({ params }: { params: Promise<{ id: stri
         }
       />
       <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <KpiCard label="Vehicles bought" value={active.filter(s => s.status === 'completed').length} />
+        <KpiCard label="Cars bought" value={active.filter(s => s.status === 'completed').length} />
         <KpiCard label="Total purchase value" value={formatMoney(sumDecimal(active.map(s => s.counted_value_tzs)))} />
         <KpiCard label="Paid" value={formatMoney(sumDecimal(active.map(s => s.received_tzs)))} tone="pos" />
         <KpiCard label="Owes" value={formatMoney(balance)} tone={Number(balance) > 0.5 ? 'neg' : undefined} />
@@ -50,7 +50,7 @@ export default async function BuyerPage({ params }: { params: Promise<{ id: stri
               cols={[
                 { header: 'Sale', cell: s => <Link href={`/sales/${s.id}`} className="num font-medium hover:underline">{s.code}</Link> },
                 { header: 'Date', cell: s => formatDate(s.sale_date) },
-                { header: 'Vehicle', cell: s => `${s.vehicle_code} · ${s.vehicle_name}` },
+                { header: 'Car', cell: s => `${s.vehicle_code} · ${s.vehicle_name}` },
                 { header: 'Status', cell: s => <SaleStatusBadge status={s.status} /> },
                 { header: 'Price', align: 'right', cell: s => <Money value={s.net_price_tzs} /> },
                 { header: 'Balance', align: 'right', cell: s => <Money value={s.balance_tzs} /> },
@@ -64,8 +64,8 @@ export default async function BuyerPage({ params }: { params: Promise<{ id: stri
               cols={[
                 { header: 'Date', cell: p => formatDate(p.payment_date) },
                 { header: 'Ref', cell: p => <span className="num">{p.code}</span> },
-                { header: 'Vehicle', cell: p => p.vehicle_code ?? '—' },
-                { header: 'In / out', cell: p => <DirectionBadge direction={p.direction} /> },
+                { header: 'Car', cell: p => p.vehicle_code ?? '—' },
+                { header: 'Money in / out', cell: p => <DirectionBadge direction={p.direction} /> },
                 { header: 'Amount', align: 'right', cell: p => <MoneyPair amount={p.amount} currency={p.currency} tzs={p.amount_tzs} /> },
               ]}
             />

@@ -42,7 +42,7 @@ export default async function ContainerPage({ params }: { params: Promise<{ id: 
             <OpenFormButton kind="container" record={c} label="Edit" variant="outline" />
             <OpenFormButton
               kind="payment"
-              label="Pay freight"
+              label="Pay shipping"
               icon={<Wallet />}
               defaults={{ payment_type: 'container_freight', direction: 'out', related_id: c.id, currency: c.freight_currency ?? 'TZS' }}
             />
@@ -51,40 +51,40 @@ export default async function ContainerPage({ params }: { params: Promise<{ id: 
       />
       <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard
-          label="Total freight"
+          label="Total shipping cost"
           value={formatMoney(c.freight_tzs)}
           sub={c.freight_currency && c.freight_currency !== 'TZS' ? `${formatMoney(c.freight_amount, c.freight_currency)} @ ${formatRate(c.rate)}` : undefined}
           tone="brand"
         />
-        <KpiCard label="Vehicles" value={c.vehicle_count} sub={c.vehicle_count ? `≈ ${formatMoney(Number(c.freight_tzs ?? 0) / c.vehicle_count)} each if equal` : 'None linked'} />
+        <KpiCard label="Cars" value={c.vehicle_count} sub={c.vehicle_count ? `≈ ${formatMoney(Number(c.freight_tzs ?? 0) / c.vehicle_count)} each if equal` : 'None linked'} />
         <KpiCard
-          label="Unallocated freight"
+          label="Shipping not shared yet"
           value={formatMoney(c.unallocated_tzs)}
           tone={Math.abs(unallocated) >= 1 && c.vehicle_count ? 'neg' : 'pos'}
           sub={Math.abs(unallocated) >= 1 && c.vehicle_count ? 'Check freight shares' : 'Fully allocated'}
         />
-        <KpiCard label="Freight balance due" value={formatMoney(c.balance_tzs)} sub={`Paid ${formatMoney(c.paid_tzs)}`} tone={Number(c.balance_tzs) > 0.5 ? 'warn' : undefined} />
+        <KpiCard label="Shipping still to pay" value={formatMoney(c.balance_tzs)} sub={`Paid ${formatMoney(c.paid_tzs)}`} tone={Number(c.balance_tzs) > 0.5 ? 'warn' : undefined} />
       </div>
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
-          <Panel title="Freight allocation" description="Set a share % to override the equal split for a vehicle">
+          <Panel title="How shipping is shared" description="Shipping is shared equally. Enter a % to give a car a bigger or smaller share.">
             <FreightSharesEditor containerId={c.id} freightTzs={c.freight_tzs} vehicles={d.vehicles as never} />
           </Panel>
-          <Panel title="Vehicles" bodyClassName="p-0">
+          <Panel title="Cars" bodyClassName="p-0">
             <SimpleTable
               rows={d.vehicles}
-              empty="No vehicles linked. Edit the container to add vehicles."
+              empty="No cars in this container. Edit the container to add cars."
               cols={[
-                { header: 'Vehicle', cell: v => <Link href={`/vehicles/${v.id}`} className="hover:underline"><span className="num font-medium">{v.code}</span> {v.make} {v.model} {v.year}</Link> },
+                { header: 'Car', cell: v => <Link href={`/vehicles/${v.id}`} className="hover:underline"><span className="num font-medium">{v.code}</span> {v.make} {v.model} {v.year}</Link> },
                 { header: 'Status', cell: v => <StatusBadge status={v.status} /> },
-                { header: 'Freight', align: 'right', cell: v => <Money value={v.freight_tzs} /> },
-                { header: 'Landed cost', align: 'right', cell: v => <Money value={v.landed_cost_tzs} className="font-medium" /> },
+                { header: 'Shipping', align: 'right', cell: v => <Money value={v.freight_tzs} /> },
+                { header: 'Total cost', align: 'right', cell: v => <Money value={v.landed_cost_tzs} className="font-medium" /> },
               ]}
             />
           </Panel>
         </div>
         <div className="space-y-4">
-          <Panel title="Shipment details">
+          <Panel title="Shipping details">
             <DetailList
               items={[
                 { label: 'Container ID', value: c.code, mono: true },
@@ -93,13 +93,13 @@ export default async function ContainerPage({ params }: { params: Promise<{ id: 
                 { label: 'Shipping company / agent', value: c.shipping_company },
                 { label: 'Container ref. no.', value: c.container_ref, mono: true },
                 { label: 'Bill of lading', value: c.bl_number, mono: true },
-                { label: 'Freight (original)', value: c.freight_amount ? formatMoney(c.freight_amount, c.freight_currency ?? 'TZS') : null, mono: true },
-                { label: 'Rate (TZS per unit)', value: c.freight_currency === 'TZS' ? '—' : formatRate(c.rate), mono: true },
+                { label: 'Shipping cost (original currency)', value: c.freight_amount ? formatMoney(c.freight_amount, c.freight_currency ?? 'TZS') : null, mono: true },
+                { label: 'Exchange rate (TZS)', value: c.freight_currency === 'TZS' ? '—' : formatRate(c.rate), mono: true },
                 { label: 'Notes', value: c.notes, full: true },
               ]}
             />
           </Panel>
-          <Panel title="Freight payments" bodyClassName="p-0">
+          <Panel title="Shipping payments" bodyClassName="p-0">
             <SimpleTable
               rows={d.payments}
               empty="No payments linked yet."
@@ -117,7 +117,7 @@ export default async function ContainerPage({ params }: { params: Promise<{ id: 
         </div>
       </div>
       <div className="no-print mt-8 flex justify-end border-t pt-4">
-        <ArchiveButton kind="container" id={c.id} label={c.code} description="Vehicles are unlinked and this freight is removed from their landed cost." redirectTo="/containers" />
+        <ArchiveButton kind="container" id={c.id} label={c.code} description="The cars are taken out of this container and this shipping cost is removed from their total cost." redirectTo="/containers" />
       </div>
     </div>
   )

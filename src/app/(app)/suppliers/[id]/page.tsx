@@ -22,7 +22,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
   const records = [
     ...d.purchases.map(p => ({ kind: 'Purchase', id: p.id, code: p.code, date: p.purchase_date, label: `${p.vehicle_code} · ${p.vehicle_name}`, amount: p.amount, currency: p.currency, tzs: p.amount_tzs, status: p.payment_status, balance: p.balance_tzs })),
     ...d.expenses.map(e => ({ kind: 'Expense', id: e.id, code: e.code, date: e.expense_date, label: [e.category_name, e.vehicle_code, e.description].filter(Boolean).join(' · '), amount: e.amount, currency: e.currency, tzs: e.amount_tzs, status: e.payment_status, balance: e.balance_tzs })),
-    ...d.containers.map(c => ({ kind: 'Freight', id: c.id, code: c.code, date: c.shipment_date, label: c.bl_number ? `BL ${c.bl_number}` : `${c.vehicle_count} vehicles`, amount: c.freight_amount, currency: c.freight_currency ?? 'TZS', tzs: c.freight_tzs, status: c.payment_status, balance: c.balance_tzs })),
+    ...d.containers.map(c => ({ kind: 'Freight', id: c.id, code: c.code, date: c.shipment_date, label: c.bl_number ? `BL ${c.bl_number}` : `${c.vehicle_count} cars`, amount: c.freight_amount, currency: c.freight_currency ?? 'TZS', tzs: c.freight_tzs, status: c.payment_status, balance: c.balance_tzs })),
   ].sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
   return (
     <div className="page-in">
@@ -45,24 +45,24 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
         }
       />
       <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <KpiCard label="Billed" value={formatMoney(s.billed_tzs)} sub={`${records.length} records`} />
+        <KpiCard label="Total bill" value={formatMoney(s.billed_tzs)} sub={`${records.length} records`} />
         <KpiCard label="Paid" value={formatMoney(s.paid_tzs)} tone="pos" />
         <KpiCard
-          label="Outstanding"
+          label="Still owed"
           value={formatMoney(s.balance_tzs)}
           tone={Number(s.balance_tzs) > 0.5 ? 'neg' : 'pos'}
           sub={Number(s.balance_tzs) < -0.5 ? 'Paid in advance' : undefined}
         />
-        <KpiCard label="Investments handled" value={d.investments.length} sub="As exchange company" />
+        <KpiCard label="Money transfers handled" value={d.investments.length} sub="As exchange company" />
       </div>
       <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
         <div className="space-y-4">
-          <Panel title="Purchases, expenses & freight" bodyClassName="p-0">
+          <Panel title="Purchases, costs & shipping" bodyClassName="p-0">
             <SimpleTable
               rows={records}
               empty="Nothing billed by this supplier yet."
               cols={[
-                { header: 'Type', cell: r => <Pill color={r.kind === 'Purchase' ? 'indigo' : r.kind === 'Freight' ? 'sky' : 'stone'}>{r.kind}</Pill> },
+                { header: 'Type', cell: r => <Pill color={r.kind === 'Purchase' ? 'indigo' : r.kind === 'Freight' ? 'sky' : 'stone'}>{r.kind === 'Freight' ? 'Shipping' : r.kind === 'Expense' ? 'Cost' : r.kind}</Pill> },
                 { header: 'ID', cell: r => (r.kind === 'Freight' ? <Link href={`/containers/${r.id}`} className="num font-medium hover:underline">{r.code}</Link> : <span className="num font-medium">{r.code}</span>) },
                 { header: 'Date', cell: r => formatDate(r.date) },
                 { header: 'For', cell: r => <span className="block max-w-64 truncate">{r.label}</span> },
@@ -80,7 +80,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
                 { header: 'Date', cell: p => formatDate(p.payment_date) },
                 { header: 'Ref', cell: p => <span className="num">{p.code}</span> },
                 { header: 'Type', cell: p => paymentTypeLabel(p.payment_type) },
-                { header: 'In / out', cell: p => <DirectionBadge direction={p.direction} /> },
+                { header: 'Money in / out', cell: p => <DirectionBadge direction={p.direction} /> },
                 { header: 'Amount', align: 'right', cell: p => <MoneyPair amount={p.amount} currency={p.currency} tzs={p.amount_tzs} /> },
               ]}
             />

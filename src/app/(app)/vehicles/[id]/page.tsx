@@ -16,7 +16,7 @@ import { paymentTypeLabel } from '@/lib/constants'
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const d = /^[0-9a-f-]{36}$/i.test(id) ? await getVehicle(id) : null
-  return { title: d ? `${d.vehicle.code} ${d.vehicle.make} ${d.vehicle.model}` : 'Vehicle' }
+  return { title: d ? `${d.vehicle.code} ${d.vehicle.make} ${d.vehicle.model}` : 'Car' }
 }
 
 export default async function VehiclePage({ params }: { params: Promise<{ id: string }> }) {
@@ -82,9 +82,9 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="Total landed cost" value={formatMoney(v.landed_cost_tzs)} sub="Purchase + freight + expenses" tone="brand" />
+        <KpiCard label="Total cost" value={formatMoney(v.landed_cost_tzs)} sub="Buying + shipping + other costs" tone="brand" />
         {sold ? (
-          <KpiCard label="Sale value" value={formatMoney(v.sale_value_tzs)} sub={v.buyer_name ? `Sold to ${v.buyer_name}` : 'Completed sale'} />
+          <KpiCard label="Sale amount" value={formatMoney(v.sale_value_tzs)} sub={v.buyer_name ? `Sold to ${v.buyer_name}` : 'Completed sale'} />
         ) : (
           <KpiCard
             label="Expected selling price"
@@ -94,28 +94,28 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
         )}
         {sold ? (
           <KpiCard
-            label="Profit / loss"
+            label="Profit"
             value={formatMoney(v.profit_tzs, 'TZS', { signed: true })}
             tone={Number(v.profit_tzs) < 0 ? 'neg' : 'pos'}
-            sub={`Margin ${formatPct(v.margin_pct)}`}
+            sub={`Profit ${formatPct(v.margin_pct)}`}
           />
         ) : (
           <KpiCard
-            label="Expected profit (estimate)"
+            label="Expected profit (guess)"
             value={v.expected_profit_tzs !== null ? formatMoney(v.expected_profit_tzs, 'TZS', { signed: true }) : '—'}
-            sub="Expected price − landed cost to date"
-            info="An estimate only — never counted as realised profit."
+            sub="Expected price minus what the car has cost so far"
+            info="Only a guess. It is not counted as real profit."
           />
         )}
         {sold ? (
           <KpiCard
-            label="Customer balance due"
+            label="Customer still owes"
             value={formatMoney(v.balance_tzs)}
             tone={Number(v.balance_tzs) > 0.5 ? 'neg' : undefined}
             sub={`Received ${formatMoney(v.received_tzs)}`}
           />
         ) : (
-          <KpiCard label="Days in stock" value={v.days_held} icon={Clock} sub={v.purchase_date ? `Since ${formatDate(v.purchase_date)}` : 'Since created'} />
+          <KpiCard label="Days not sold" value={v.days_held} icon={Clock} sub={v.purchase_date ? `Since ${formatDate(v.purchase_date)}` : 'Since created'} />
         )}
       </div>
 
@@ -130,11 +130,11 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
             Documents <span className="num ml-1 text-muted-foreground">{d.documents.length}</span>
           </TabsTrigger>
           <TabsTrigger value="timeline">Timeline</TabsTrigger>
-          <TabsTrigger value="audit">Audit</TabsTrigger>
+          <TabsTrigger value="audit">History</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-          <Panel title="Specifications">
+          <Panel title="Car details">
             <DetailList
               cols={3}
               items={[
@@ -160,42 +160,42 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
                     </Link>
                   ) : null,
                 },
-                { label: 'Freight share', value: v.freight_share_pct ? `${toDecimal(v.freight_share_pct)}%` : v.container_id ? 'Equal split' : null },
+                { label: 'Shipping share', value: v.freight_share_pct ? `${toDecimal(v.freight_share_pct)}%` : v.container_id ? 'Equal split' : null },
                 { label: 'Notes', value: v.notes ? <span className="whitespace-pre-line">{v.notes}</span> : null, full: true },
               ]}
             />
           </Panel>
-          <Panel title="Financial summary" description="All amounts in TZS at the rates recorded on each entry">
-            <SummaryLine label="Purchase cost" value={formatMoney(v.purchase_tzs)} sub={v.purchase_count > 1 ? `${v.purchase_count} purchase records` : undefined} />
-            <SummaryLine label="Allocated container freight" value={formatMoney(v.freight_tzs)} />
-            <SummaryLine label="Individual expenses" value={formatMoney(v.expenses_tzs)} />
+          <Panel title="Money summary" description="All amounts in TZS, using the exchange rate entered on each item">
+            <SummaryLine label="Buying price" value={formatMoney(v.purchase_tzs)} sub={v.purchase_count > 1 ? `${v.purchase_count} purchase records` : undefined} />
+            <SummaryLine label="Shipping share" value={formatMoney(v.freight_tzs)} />
+            <SummaryLine label="Repairs & other costs" value={formatMoney(v.expenses_tzs)} />
             {expByCat.map(c => (
               <SummaryLine key={c.name} label={c.name} value={formatMoney(c.amount)} indent tone="muted" />
             ))}
-            <SummaryLine label="Total landed cost" value={formatMoney(v.landed_cost_tzs)} strong />
+            <SummaryLine label="Total cost" value={formatMoney(v.landed_cost_tzs)} strong />
             <div className="my-3 rounded-lg bg-muted/50 px-3 py-1">
               <SummaryLine label="Paid to suppliers" value={formatMoney(sumDecimal([paidPurch, paidExp]))} tone="muted" />
-              <SummaryLine label="Still owed on purchase & expenses" value={formatMoney(pendingCosts)} tone={Number(pendingCosts) > 0.5 ? 'neg' : 'muted'} />
+              <SummaryLine label="Still owed for buying & costs" value={formatMoney(pendingCosts)} tone={Number(pendingCosts) > 0.5 ? 'neg' : 'muted'} />
             </div>
             {sold ? (
               <>
-                <SummaryLine label="Counted sale value" value={formatMoney(v.sale_value_tzs)} />
-                <SummaryLine label="Selling expenses" value={formatMoney(v.selling_expenses_tzs)} />
+                <SummaryLine label="Sale amount" value={formatMoney(v.sale_value_tzs)} />
+                <SummaryLine label="Selling costs" value={formatMoney(v.selling_expenses_tzs)} />
                 <SummaryLine
-                  label="Realised profit / loss"
+                  label="Profit (car sold)"
                   value={formatMoney(v.profit_tzs, 'TZS', { signed: true })}
                   strong
                   tone={Number(v.profit_tzs) < 0 ? 'neg' : 'pos'}
-                  sub={`Margin ${formatPct(v.margin_pct)}`}
+                  sub={`Profit ${formatPct(v.margin_pct)}`}
                 />
               </>
             ) : v.expected_price_tzs ? (
               <>
                 <SummaryLine label="Expected selling price" value={formatMoney(v.expected_price_tzs)} />
-                <SummaryLine label="Expected profit (estimate)" value={formatMoney(v.expected_profit_tzs, 'TZS', { signed: true })} strong tone="muted" />
+                <SummaryLine label="Expected profit (guess)" value={formatMoney(v.expected_profit_tzs, 'TZS', { signed: true })} strong tone="muted" />
               </>
             ) : (
-              <p className="pt-2 text-xs text-muted-foreground">Set an expected selling price to see an estimated profit.</p>
+              <p className="pt-2 text-xs text-muted-foreground">Enter an expected selling price to see a guessed profit.</p>
             )}
           </Panel>
         </TabsContent>
@@ -260,22 +260,22 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
               cols={[
                 { header: 'Sale', cell: s => <Link href={`/sales/${s.id}`} className="num font-medium hover:underline">{s.code}</Link> },
                 { header: 'Date', cell: s => formatDate(s.sale_date) },
-                { header: 'Buyer', cell: s => s.buyer_name ?? '—' },
+                { header: 'Customer', cell: s => s.buyer_name ?? '—' },
                 { header: 'Status', cell: s => <SaleStatusBadge status={s.status} /> },
-                { header: 'Net price', align: 'right', cell: s => <Money value={s.net_price_tzs} /> },
+                { header: 'Final price', align: 'right', cell: s => <Money value={s.net_price_tzs} /> },
                 { header: 'Received', align: 'right', cell: s => <Money value={s.received_tzs} tone="pos" /> },
                 { header: 'Balance', align: 'right', cell: s => <Money value={s.balance_tzs} /> },
               ]}
             />
           </Panel>
-          <Panel title="All payments for this vehicle" bodyClassName="p-0">
+          <Panel title="All payments for this car" bodyClassName="p-0">
             <SimpleTable
               rows={d.payments}
               empty="No payments linked to this vehicle."
               cols={[
                 { header: 'Ref', cell: p => <span className="num font-medium">{p.code}</span> },
                 { header: 'Date', cell: p => formatDate(p.payment_date) },
-                { header: 'In / out', cell: p => <DirectionBadge direction={p.direction} /> },
+                { header: 'Money in / out', cell: p => <DirectionBadge direction={p.direction} /> },
                 { header: 'Type', cell: p => paymentTypeLabel(p.payment_type) },
                 { header: 'Paid to / from', cell: p => p.counterparty ?? '—' },
                 { header: 'Amount', align: 'right', cell: p => <MoneyPair amount={p.amount} currency={p.currency} tzs={p.amount_tzs} /> },
@@ -286,13 +286,13 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
         </TabsContent>
 
         <TabsContent value="docs">
-          <Panel title="Photos & documents" description="Auction sheet, inspection, export, BL, insurance, customs, repairs…">
+          <Panel title="Photos & documents" description="Auction sheet, inspection, export papers, bill of lading, insurance, customs, repairs…">
             <DocumentsPanel entityType="vehicle" entityId={v.id} docs={d.documents as never} />
           </Panel>
         </TabsContent>
 
         <TabsContent value="timeline">
-          <Panel title="Status timeline">
+          <Panel title="Status history">
             <Timeline
               items={d.history.map(h => ({
                 title: h.old_status ? (
@@ -312,7 +312,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
         </TabsContent>
 
         <TabsContent value="audit">
-          <Panel title="Change history" description="Every create, edit and archive of this vehicle and its money records" bodyClassName="p-0">
+          <Panel title="Change history" description="Every change made to this car and its money entries" bodyClassName="p-0">
             <SimpleTable
               rows={d.audit}
               empty="No changes recorded."
@@ -333,7 +333,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
           kind="vehicle"
           id={v.id}
           label={`${v.code}`}
-          description="The vehicle and its purchases, expenses and sales are hidden from lists and totals. The audit log keeps a full record."
+          description="The car and its purchases, costs and sales are hidden from lists and totals. Change history keeps a full record."
           redirectTo="/vehicles"
         />
       </div>

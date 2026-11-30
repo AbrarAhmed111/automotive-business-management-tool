@@ -56,18 +56,18 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
       />
 
       <div className="no-print mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <KpiCard label="Net sale price" value={formatMoney(s.net_price_tzs)} sub={Number(s.discount_tzs) ? `Discount ${formatMoney(s.discount_tzs)}` : undefined} tone="brand" />
+        <KpiCard label="Final sale price" value={formatMoney(s.net_price_tzs)} sub={Number(s.discount_tzs) ? `Discount ${formatMoney(s.discount_tzs)}` : undefined} tone="brand" />
         <KpiCard label="Received" value={formatMoney(s.received_tzs)} tone="pos" sub={`${s.payment_count} payment${s.payment_count === 1 ? '' : 's'}`} />
         <KpiCard
-          label="Balance due"
+          label="Still to pay"
           value={formatMoney(s.balance_tzs)}
           tone={balance > 0.5 ? 'neg' : undefined}
-          sub={s.status === 'completed' ? (balance > 0.5 ? 'Outstanding' : 'Fully paid') : 'Counted once completed'}
+          sub={s.status === 'completed' ? (balance > 0.5 ? 'Still owed' : 'Fully paid') : 'Counted once completed'}
         />
         <KpiCard
-          label={s.status === 'completed' ? 'Profit / loss' : 'Profit if completed'}
+          label={s.status === 'completed' ? 'Profit' : 'Profit if completed'}
           value={v?.profit_tzs !== null && v?.profit_tzs !== undefined ? formatMoney(v.profit_tzs, 'TZS', { signed: true }) : formatMoney(Number(s.net_price_tzs ?? 0) - Number(s.selling_expenses_tzs) - Number(v?.landed_cost_tzs ?? 0), 'TZS', { signed: true })}
-          sub={v?.margin_pct ? `Margin ${formatPct(v.margin_pct)}` : `Landed cost ${formatMoney(v?.landed_cost_tzs)}`}
+          sub={v?.margin_pct ? `Profit ${formatPct(v.margin_pct)}` : `Total cost ${formatMoney(v?.landed_cost_tzs)}`}
           tone={Number(v?.profit_tzs ?? 0) < 0 ? 'neg' : 'pos'}
         />
       </div>
@@ -87,9 +87,9 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           <DetailList
             cols={2}
             items={[
-              { label: 'Buyer', value: d.buyer ? <Link href={`/buyers/${d.buyer.id}`} className="hover:underline">{d.buyer.full_name}</Link> : null },
+              { label: 'Customer', value: d.buyer ? <Link href={`/buyers/${d.buyer.id}`} className="hover:underline">{d.buyer.full_name}</Link> : null },
               { label: 'Phone', value: d.buyer?.phone, mono: true },
-              { label: 'Vehicle', value: v ? <Link href={`/vehicles/${v.id}`} className="hover:underline">{v.code} · {v.make} {v.model} {v.year}</Link> : s.vehicle_code },
+              { label: 'Car', value: v ? <Link href={`/vehicles/${v.id}`} className="hover:underline">{v.code} · {v.make} {v.model} {v.year}</Link> : s.vehicle_code },
               { label: 'Chassis number', value: v?.chassis_number, mono: true },
               { label: 'Sale date', value: formatDate(s.sale_date) },
               { label: 'Status', value: <SaleStatusBadge status={s.status} /> },
@@ -101,9 +101,9 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
               value={s.currency === 'TZS' ? formatMoney(s.price) : `${formatMoney(s.price, s.currency)} × ${formatRate(s.rate)} = ${formatMoney(s.price_tzs)}`}
             />
             {Number(s.discount_tzs) > 0 && <SummaryLine label="Discount" value={`− ${formatMoney(s.discount_tzs)}`} />}
-            <SummaryLine label="Net sale amount" value={formatMoney(s.net_price_tzs)} strong />
+            <SummaryLine label="Final sale amount" value={formatMoney(s.net_price_tzs)} strong />
             <SummaryLine label="Paid to date" value={formatMoney(s.received_tzs)} tone="pos" />
-            <SummaryLine label="Balance due" value={formatMoney(s.balance_tzs)} strong tone={balance > 0.5 ? 'neg' : undefined} />
+            <SummaryLine label="Still to pay" value={formatMoney(s.balance_tzs)} strong tone={balance > 0.5 ? 'neg' : undefined} />
           </div>
           <div className="mt-5">
             <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payments</h4>
@@ -124,11 +124,11 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         </Panel>
         <div className="no-print space-y-4">
           <Panel title="Cost & profit">
-            <SummaryLine label="Landed cost" value={formatMoney(v?.landed_cost_tzs)} />
-            <SummaryLine label="Selling expenses" value={formatMoney(s.selling_expenses_tzs)} />
-            <SummaryLine label="Counted sale value" value={formatMoney(s.counted_value_tzs)} sub={s.status !== 'completed' ? 'Only completed sales are counted' : undefined} />
+            <SummaryLine label="Total cost" value={formatMoney(v?.landed_cost_tzs)} />
+            <SummaryLine label="Selling costs" value={formatMoney(s.selling_expenses_tzs)} />
+            <SummaryLine label="Sale amount" value={formatMoney(s.counted_value_tzs)} sub={s.status !== 'completed' ? 'Only completed sales are counted' : undefined} />
             <SummaryLine
-              label="Profit / loss"
+              label="Profit"
               value={v?.profit_tzs !== null && v?.profit_tzs !== undefined ? <Money value={v.profit_tzs} tone="auto" /> : '—'}
               strong
             />
