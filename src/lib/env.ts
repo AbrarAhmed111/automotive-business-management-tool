@@ -22,12 +22,11 @@ export const env = {
     | 'local',
   authSecret: process.env.AUTH_SECRET || '',
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
-  supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
+  supabaseServiceKey: process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '',
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
   dataDir: process.env.LOCAL_DATA_DIR || '.data',
   isProd: process.env.NODE_ENV === 'production',
 }
 
-export const supabaseStorageEnabled = () =>
-  env.authProvider === 'supabase' && !!env.supabaseServiceKey && !!env.supabaseUrl
+export const supabaseStorageEnabled = () => env.authProvider === 'supabase' && !!env.supabaseUrl
