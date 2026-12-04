@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ChevronLeft, Wallet, CarFront } from 'lucide-react'
 import { getSale, getSettings } from '@/lib/data'
-import { PageHeader, Money, MoneyPair, SaleStatusBadge, DirectionBadge } from '@/components/common'
+import { Blank, PageHeader, Money, MoneyPair, SaleStatusBadge, DirectionBadge } from '@/components/common'
 import { KpiCard, Panel } from '@/components/dashboard/kpi'
 import { DetailList, SimpleTable, SummaryLine } from '@/components/details/parts'
 import { DocumentsPanel } from '@/components/details/documents-panel'
@@ -114,8 +114,8 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
                 { header: 'Date', cell: p => formatDate(p.payment_date) },
                 { header: 'Ref', cell: p => <span className="num">{p.code}</span> },
                 { header: 'Type', cell: p => <DirectionBadge direction={p.direction} /> },
-                { header: 'Method', cell: p => p.method ?? '—' },
-                { header: 'Reference', cell: p => p.reference ?? '—' },
+                { header: 'Method', cell: p => p.method || <Blank /> },
+                { header: 'Reference', cell: p => p.reference || <Blank /> },
                 { header: 'Amount', align: 'right', cell: p => <MoneyPair amount={p.amount} currency={p.currency} tzs={p.amount_tzs} /> },
               ]}
             />

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { DataTable } from '@/components/data-table/data-table'
 import {
+  Blank,
   DirectionBadge,
   EmptyState,
   Money,
@@ -103,7 +104,7 @@ export function VehiclesTable({ rows }: { rows: R[] }) {
           <div className="font-medium">
             {r.make} {r.model} <span className="text-muted-foreground">{r.year}</span>
           </div>
-          <div className="num truncate text-xs text-muted-foreground">{r.chassis_number ?? '—'}</div>
+          <div className="num truncate text-xs text-muted-foreground">{r.chassis_number || <Blank />}</div>
         </div>
       ),
       meta: { label: 'Car', value: r => `${r.make} ${r.model} ${r.year ?? ''} ${r.chassis_number ?? ''} ${r.registration_number ?? ''} ${r.color ?? ''}` },
@@ -288,7 +289,7 @@ export function ContainersTable({ rows }: { rows: R[] }) {
       header: 'Shipping company',
       meta: { label: 'Shipping company', value: r => `${r.supplier_name ?? ''} ${r.shipping_company ?? ''} ${r.bl_number ?? ''} ${r.container_ref ?? ''}` },
     },
-    { accessorKey: 'bl_number', header: 'BL no.', cell: ({ getValue }) => <span className="num">{(getValue() as string) ?? '—'}</span>, meta: { label: 'BL number' } },
+    { accessorKey: 'bl_number', header: 'BL no.', cell: ({ getValue }) => <span className="num">{(getValue() as string) || <Blank />}</span>, meta: { label: 'BL number' } },
     {
       accessorKey: 'vehicle_count',
       header: 'Cars',
@@ -534,7 +535,7 @@ export function ExpensesTable({ rows }: { rows: R[] }) {
     {
       accessorKey: 'description',
       header: 'Description',
-      cell: ({ getValue }) => <span className="block max-w-[260px] truncate">{(getValue() as string) ?? '—'}</span>,
+      cell: ({ getValue }) => <span className="block max-w-[260px] truncate">{(getValue() as string) || <Blank />}</span>,
       meta: { label: 'Description', value: r => `${r.description ?? ''} ${r.payee ?? ''} ${r.supplier_name ?? ''}` },
     },
     {
@@ -775,7 +776,7 @@ export function SalesTable({ rows }: { rows: R[] }) {
       header: 'Customer',
       cell: ({ row: { original: r } }) => (
         <div className="leading-tight">
-          <div>{r.buyer_name ?? '—'}</div>
+          <div>{r.buyer_name || <Blank />}</div>
           {r.buyer_phone && <div className="num text-xs text-muted-foreground">{r.buyer_phone}</div>}
         </div>
       ),
@@ -983,7 +984,7 @@ export function BuyersTable({ rows }: { rows: R[] }) {
       ),
       meta: { label: 'Name', value: r => `${r.full_name} ${r.code}` },
     },
-    { accessorKey: 'phone', header: 'Phone', cell: ({ getValue }) => <span className="num">{(getValue() as string) ?? '—'}</span>, meta: { label: 'Phone' } },
+    { accessorKey: 'phone', header: 'Phone', cell: ({ getValue }) => <span className="num">{(getValue() as string) || <Blank />}</span>, meta: { label: 'Phone' } },
     { accessorKey: 'email', header: 'Email', meta: { label: 'Email' } },
     { accessorKey: 'location', header: 'Location', meta: { label: 'Location' } },
     { accessorKey: 'sales_count', header: 'Purchases', meta: { align: 'right', label: 'Cars bought' } },
@@ -1052,7 +1053,7 @@ export function SuppliersTable({ rows }: { rows: R[] }) {
     { accessorKey: 'supplier_type', header: 'Type', meta: { label: 'Type' } },
     { accessorKey: 'country', header: 'Country', meta: { label: 'Country' } },
     { accessorKey: 'contact_person', header: 'Contact', meta: { label: 'Contact person' } },
-    { accessorKey: 'phone', header: 'Phone', cell: ({ getValue }) => <span className="num">{(getValue() as string) ?? '—'}</span>, meta: { label: 'Phone' } },
+    { accessorKey: 'phone', header: 'Phone', cell: ({ getValue }) => <span className="num">{(getValue() as string) || <Blank />}</span>, meta: { label: 'Phone' } },
     { accessorKey: 'record_count', header: 'Records', meta: { align: 'right', label: 'Records' } },
     {
       accessorKey: 'billed_tzs',

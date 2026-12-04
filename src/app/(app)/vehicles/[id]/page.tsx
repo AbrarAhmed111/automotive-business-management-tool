@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ChevronLeft, Receipt, ShoppingCart, Wallet, BadgeDollarSign, Clock } from 'lucide-react'
 import { getFormOptions, getVehicle } from '@/lib/data'
-import { PageHeader, Money, MoneyPair, PaymentBadge, StatusBadge, SaleStatusBadge, DirectionBadge, Pill } from '@/components/common'
+import { Blank, PageHeader, Money, MoneyPair, PaymentBadge, StatusBadge, SaleStatusBadge, DirectionBadge, Pill } from '@/components/common'
 import { KpiCard, Panel } from '@/components/dashboard/kpi'
 import { DetailList, SimpleTable, SummaryLine, Timeline } from '@/components/details/parts'
 import { AuditDiff } from '@/components/details/audit-diff'
@@ -212,7 +212,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
               cols={[
                 { header: 'ID', cell: p => <span className="num font-medium">{p.code}</span> },
                 { header: 'Date', cell: p => formatDate(p.purchase_date) },
-                { header: 'Seller', cell: p => p.supplier_name ?? p.seller_text ?? '—' },
+                { header: 'Seller', cell: p => (p.supplier_name ?? p.seller_text) || <Blank /> },
                 { header: 'Price', align: 'right', cell: p => <MoneyPair amount={p.amount} currency={p.currency} tzs={p.amount_tzs} rate={p.rate} /> },
                 { header: 'Paid', cell: p => <PaymentBadge status={p.payment_status} /> },
                 { header: 'Balance', align: 'right', cell: p => <Money value={p.balance_tzs} /> },
@@ -232,7 +232,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
                 { header: 'ID', cell: e => <span className="num font-medium">{e.code}</span> },
                 { header: 'Date', cell: e => formatDate(e.expense_date) },
                 { header: 'Category', cell: e => e.category_name },
-                { header: 'Description', cell: e => <span className="block max-w-xs truncate">{e.description ?? '—'}</span> },
+                { header: 'Description', cell: e => <span className="block max-w-xs truncate">{e.description || <Blank />}</span> },
                 { header: 'Amount', align: 'right', cell: e => <MoneyPair amount={e.amount} currency={e.currency} tzs={e.amount_tzs} rate={e.rate} /> },
                 { header: 'Paid', cell: e => <PaymentBadge status={e.payment_status} /> },
                 { header: '', cell: e => <OpenFormButton kind="expense" record={e} variant="ghost" size="icon-sm" /> },
@@ -260,7 +260,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
               cols={[
                 { header: 'Sale', cell: s => <Link href={`/sales/${s.id}`} className="num font-medium hover:underline">{s.code}</Link> },
                 { header: 'Date', cell: s => formatDate(s.sale_date) },
-                { header: 'Customer', cell: s => s.buyer_name ?? '—' },
+                { header: 'Customer', cell: s => s.buyer_name || <Blank /> },
                 { header: 'Status', cell: s => <SaleStatusBadge status={s.status} /> },
                 { header: 'Final price', align: 'right', cell: s => <Money value={s.net_price_tzs} /> },
                 { header: 'Received', align: 'right', cell: s => <Money value={s.received_tzs} tone="pos" /> },
@@ -277,7 +277,7 @@ export default async function VehiclePage({ params }: { params: Promise<{ id: st
                 { header: 'Date', cell: p => formatDate(p.payment_date) },
                 { header: 'Money in / out', cell: p => <DirectionBadge direction={p.direction} /> },
                 { header: 'Type', cell: p => paymentTypeLabel(p.payment_type) },
-                { header: 'Paid to / from', cell: p => p.counterparty ?? '—' },
+                { header: 'Paid to / from', cell: p => p.counterparty || <Blank /> },
                 { header: 'Amount', align: 'right', cell: p => <MoneyPair amount={p.amount} currency={p.currency} tzs={p.amount_tzs} /> },
                 { header: '', cell: p => <OpenFormButton kind="payment" record={p} variant="ghost" size="icon-sm" /> },
               ]}

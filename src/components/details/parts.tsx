@@ -13,12 +13,12 @@ export function DetailList({
       className={cn(
         'grid gap-x-6 gap-y-4',
         cols === 2 && 'sm:grid-cols-2',
-        cols === 3 && 'sm:grid-cols-3',
-        cols === 4 && 'sm:grid-cols-2 lg:grid-cols-4',
+        cols === 3 && 'grid-cols-2 sm:grid-cols-3',
+        cols === 4 && 'grid-cols-2 lg:grid-cols-4',
       )}
     >
       {items.map(i => (
-        <div key={i.label} className={cn('min-w-0', i.full && 'sm:col-span-full')}>
+        <div key={i.label} className={cn('min-w-0', i.full && 'col-span-full')}>
           <dt className="text-xs text-muted-foreground">{i.label}</dt>
           <dd className={cn('mt-0.5 text-sm break-words', i.mono && 'num')}>
             {i.value === null || i.value === undefined || i.value === '' ? <span className="text-muted-foreground">—</span> : i.value}
@@ -66,7 +66,7 @@ export function SimpleTable<T>({
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-b last:border-0">
+            <tr key={i} className="border-b transition-colors last:border-0 hover:bg-muted/30">
               {cols.map(c => (
                 <td key={c.header} className={cn('px-3 py-2 whitespace-nowrap', c.align === 'right' && 'num text-right', c.className)}>
                   {c.cell(r)}
@@ -99,13 +99,13 @@ export function SummaryLine({
 }) {
   return (
     <div className={cn('flex items-baseline justify-between gap-4 py-1.5', strong && 'border-t pt-2.5 font-semibold', indent && 'pl-3')}>
-      <span className={cn('text-sm', !strong && 'text-muted-foreground')}>
+      <span className={cn('min-w-0 text-sm', !strong && 'text-muted-foreground')}>
         {label}
         {sub && <span className="block text-[11px] font-normal text-muted-foreground">{sub}</span>}
       </span>
       <span
         className={cn(
-          'num text-sm',
+          'num shrink-0 text-right text-sm whitespace-nowrap',
           tone === 'pos' && 'text-positive',
           tone === 'neg' && 'text-negative',
           tone === 'muted' && 'text-muted-foreground',

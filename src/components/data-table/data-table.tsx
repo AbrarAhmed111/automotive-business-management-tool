@@ -44,6 +44,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Blank } from '@/components/common'
 
 export type ColumnMeta = {
   label?: string
@@ -236,6 +237,12 @@ export function DataTable<T extends Record<string, any>>({
   const table = useReactTable({
     data,
     columns: cols,
+    defaultColumn: {
+      cell: ({ getValue }) => {
+        const v = getValue()
+        return v === null || v === undefined || v === '' ? <Blank /> : String(v)
+      },
+    },
     state: { globalFilter: deferredFilter, sorting, columnFilters, columnVisibility: visibility, pagination },
     onGlobalFilterChange: setGlobalFilter,
     onSortingChange: setSorting,
@@ -275,8 +282,9 @@ export function DataTable<T extends Record<string, any>>({
   const pageRows = table.getRowModel().rows
   const pageCount = table.getPageCount()
 
-  const activate = (row: T, e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('button, a, input, [role=menuitem], [data-no-row-click]')) return
+  const clickable = !!(rowHref || onRowClick)
+  const activate = (row: T, e: React.MouseEvent | React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget && (e.target as HTMLElement).closest('button, a, input, [role=menuitem], [data-no-row-click]')) return
     if (rowHref) {
       if (e.metaKey || e.ctrlKey) window.open(rowHref(row), '_blank')
       else router.push(rowHref(row))
@@ -301,7 +309,10 @@ export function DataTable<T extends Record<string, any>>({
           {globalFilter && (
             <button
               type="button"
-              onClick={() => setGlobalFilter('')}
+              onClick={() => {
+                setGlobalFilter('')
+                setPagination(p => ({ ...p, pageIndex: 0 }))
+              }}
               className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
               aria-label="Clear search"
             >
@@ -360,11 +371,11 @@ export function DataTable<T extends Record<string, any>>({
       </div>
 
       <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
-        <div className="scrollbar-thin overflow-x-auto">
+        <div className="scrollbar-thin overflow-auto lg:max-h-[calc(100dvh-11rem)]">
           <table className="w-full caption-bottom text-sm">
-            <thead className="sticky top-0 z-10 bg-muted/50 backdrop-blur">
+            <thead className="sticky top-0 z-10 bg-card shadow-[inset_0_-1px_0_var(--border)] [&_th]:bg-muted/50">
               {table.getHeaderGroups().map(hg => (
-                <tr key={hg.id} className="border-b">
+                <tr key={hg.id}>
                   {hg.headers.map(h => {
                     const meta = h.column.columnDef.meta
                     const sorted = h.column.getIsSorted()
@@ -428,9 +439,17 @@ export function DataTable<T extends Record<string, any>>({
                   <tr
                     key={row.id}
                     onClick={e => activate(row.original, e)}
+                    onKeyDown={
+                      clickable
+                        ? e => {
+                            if (e.key === 'Enter' && e.target === e.currentTarget) activate(row.original, e)
+                          }
+                        : undefined
+                    }
+                    tabIndex={clickable ? 0 : undefined}
                     className={cn(
                       'group border-b transition-colors last:border-0 hover:bg-muted/40',
-                      (rowHref || onRowClick) && 'cursor-pointer',
+                      clickable && 'cursor-pointer outline-none focus-visible:bg-muted/50 focus-visible:shadow-[inset_2px_0_0_var(--ring)]',
                     )}
                   >
                     {row.getVisibleCells().map(cell => {
@@ -454,7 +473,7 @@ export function DataTable<T extends Record<string, any>>({
               )}
             </tbody>
             {hasTotals && filteredData.length > 0 && (
-              <tfoot className="border-t bg-muted/40 font-medium">
+              <tfoot className="sticky bottom-0 z-10 bg-card font-medium shadow-[inset_0_1px_0_var(--border)] [&_td]:bg-muted/40">
                 <tr>
                   {table.getVisibleLeafColumns().map((c, i) => {
                     const meta = c.columnDef.meta

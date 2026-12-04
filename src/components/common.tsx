@@ -18,13 +18,13 @@ export function PageHeader({
   className?: string
 }) {
   return (
-    <div className={cn('mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-3', className)}>
-      <div className="min-w-0 space-y-1">
+    <div className={cn('mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3', className)}>
+      <div className="min-w-[min(100%,24rem)] flex-1 basis-0 space-y-1">
         {eyebrow && <div className="text-xs text-muted-foreground">{eyebrow}</div>}
         <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">{title}</h1>
         {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="no-print flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </div>
   )
 }
@@ -108,6 +108,15 @@ export function DirectionBadge({ direction }: { direction: string }) {
   return direction === 'in' ? <Pill color="emerald">Money in</Pill> : <Pill color="rose">Money out</Pill>
 }
 
+/** Muted placeholder for an empty value. */
+export function Blank() {
+  return (
+    <span className="text-muted-foreground/60" aria-label="None">
+      —
+    </span>
+  )
+}
+
 // ---------------------------------------------------------------------------
 export function Money({
   value,
@@ -128,7 +137,7 @@ export function Money({
   return (
     <span
       className={cn(
-        'num',
+        'num whitespace-nowrap',
         auto === 'pos' && 'text-positive',
         auto === 'neg' && 'text-negative',
         muted && 'text-muted-foreground',
@@ -154,7 +163,7 @@ export function MoneyPair({
 }) {
   if (currency === 'TZS') return <Money value={amount} />
   return (
-    <span className="inline-flex flex-col items-end leading-tight">
+    <span className="inline-flex flex-col items-end leading-tight whitespace-nowrap">
       <span className="num">{formatMoney(amount, currency)}</span>
       <span className="num text-[11px] text-muted-foreground">
         {tzs ? formatMoney(tzs, 'TZS') : <span className="text-negative">rate missing</span>}

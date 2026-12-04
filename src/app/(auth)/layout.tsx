@@ -30,7 +30,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <p className="relative text-xs text-white/40">Private workspace · Owner access only</p>
       </aside>
       <main className="flex items-center justify-center p-6 sm:p-10">
-        <div className="page-in w-full max-w-sm">{children}</div>
+        <div className="page-in w-full max-w-sm">
+          <div className="mb-8 flex items-center gap-2.5 text-sm font-medium lg:hidden">
+            <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm dark:bg-brand dark:text-brand-foreground">
+              <CarFront className="size-5" />
+            </span>
+            Auto Business Dashboard
+          </div>
+          {children}
+        </div>
       </main>
     </div>
   )

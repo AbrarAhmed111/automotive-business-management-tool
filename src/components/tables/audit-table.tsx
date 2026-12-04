@@ -4,7 +4,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { History } from 'lucide-react'
 import { DataTable } from '@/components/data-table/data-table'
-import { EmptyState, Pill } from '@/components/common'
+import { Blank, EmptyState, Pill } from '@/components/common'
 import { AuditDiff } from '@/components/details/audit-diff'
 import { formatDateTime } from '@/lib/format'
 
@@ -49,7 +49,7 @@ export function AuditTable({ rows }: { rows: any[] }) {
     {
       accessorKey: 'entity_code',
       header: 'Record',
-      cell: ({ getValue }) => <span className="num font-medium">{(getValue() as string) ?? '—'}</span>,
+      cell: ({ getValue }) => <span className="num font-medium">{(getValue() as string) || <Blank />}</span>,
       meta: { label: 'Record' },
     },
     {

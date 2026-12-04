@@ -159,6 +159,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
   html {
     @apply font-sans;
     -webkit-tap-highlight-color: transparent;
@@ -183,6 +189,7 @@
   }
   .scrollbar-thin {
     scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
   }
 }
 

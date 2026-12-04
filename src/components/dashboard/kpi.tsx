@@ -28,7 +28,9 @@ export function KpiCard({
     <>
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-xs font-medium text-muted-foreground">{label}</span>
+          <span className="line-clamp-2 text-xs font-medium text-muted-foreground" title={label}>
+            {label}
+          </span>
           {info && <InfoTip>{info}</InfoTip>}
         </div>
         {Icon && (
@@ -56,12 +58,13 @@ export function KpiCard({
       >
         {value}
       </div>
-      {sub && <div className="num mt-1 truncate text-xs text-muted-foreground">{sub}</div>}
+      {sub && <div className="num mt-1 line-clamp-2 text-xs text-muted-foreground">{sub}</div>}
     </>
   )
   const cls = cn(
     'group relative block min-w-0 rounded-xl border bg-card p-4 shadow-xs transition-all',
-    href && 'hover:-translate-y-px hover:border-foreground/15 hover:shadow-sm',
+    href &&
+      'outline-none hover:-translate-y-px hover:border-foreground/15 hover:shadow-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
     className,
   )
   return href ? (

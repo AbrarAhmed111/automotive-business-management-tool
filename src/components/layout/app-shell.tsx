@@ -39,7 +39,7 @@ function NavList({
 }) {
   const pathname = usePathname()
   return (
-    <nav className="flex flex-col gap-5" aria-label="Main">
+    <nav className="flex flex-col gap-4" aria-label="Main">
       {NAV.map(group => (
         <div key={group.label} className="flex flex-col gap-0.5">
           {!collapsed && (
