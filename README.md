@@ -156,6 +156,10 @@ query and no database password or secret key is stored in the app.
 Optional: with `DATABASE_URL` (Postgres connection string) set, the server connects directly instead,
 and `npm run db:migrate` / `npm run move-to-supabase` become available.
 
+**Start from an empty book:** run [`supabase/reset-data.sql`](supabase/reset-data.sql) in the SQL Editor. It deletes every
+vehicle, container, purchase, expense, investment, sale, payment, buyer, supplier and the audit log (cannot be undone) and
+keeps the login, settings and lists. Empty the `documents` Storage bucket by hand for uploaded files.
+
 After changing anything in `supabase/migrations`, regenerate `supabase/setup.sql` and run the new part in the SQL Editor.
 
 ## Security
